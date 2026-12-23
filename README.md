@@ -16,7 +16,8 @@
 - 🎡 **Vòng quay may mắn** đổi điểm thưởng
 - 🎁 **Đổi quà** do phụ huynh cấu hình
 - 👨‍👩‍👧 **Khu phụ huynh** bảo vệ bằng PIN, quản lý nhiều hồ sơ học sinh
-- 🔒 **100% offline**, không quảng cáo, không IAP
+- ☁️ **Đồng bộ iCloud** (cùng Apple ID) giữa iPhone, iPad, giống Cửu Chương Vui
+- 🔒 **Dùng được offline**, không quảng cáo, không IAP
 
 ---
 
@@ -102,8 +103,16 @@ node scripts/asc/submit.mjs --screenshots      # "Có gì mới", ảnh chụp, 
 | `reward_redemptions` | Lịch sử đổi quà |
 | `wheel_segments` | Cấu hình ô vòng quay |
 | `app_settings` | PIN, sound on/off |
+| `sync_tombstones` | Bản ghi đã xoá (để xoá theo trên máy khác) |
 
 Migrations tự động chạy khi mở DB lần đầu, idempotent.
+
+### Đồng bộ iCloud
+- Kho key-value iCloud (`NSUbiquitousKeyValueStore`, khoá `data.v1`) qua module Expo nội bộ [modules/icloud-kv](modules/icloud-kv); entitlement `com.apple.developer.ubiquity-kvstore-identifier` khai báo trong `app.json`.
+- Mỗi bảng có `updated_at` (ms) do trigger SQLite tự đóng dấu; xoá thì ghi `sync_tombstones`. Gộp theo từng bản ghi: bản sửa sau thắng, mốc xoá bỏ mọi bản cũ hơn ([src/lib/sync/snapshot.ts](src/lib/sync/snapshot.ts)).
+- Đồng bộ khi mở app, khi quay lại app, ~1,5 giây sau mỗi thay đổi và khi máy khác đẩy dữ liệu lên ([src/lib/sync/cloudSync.ts](src/lib/sync/cloudSync.ts)). Không đồng bộ: ảnh đại diện từ thư viện ảnh, bật/tắt âm thanh, chế độ demo.
+- App ID cần bật iCloud; profile ký app tạo lại bằng `node scripts/asc/profile.mjs`.
+- Kiểm thử logic gộp và trigger: `node scripts/test-sync.ts`.
 
 ---
 

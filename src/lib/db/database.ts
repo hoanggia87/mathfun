@@ -1,4 +1,7 @@
 import * as SQLite from 'expo-sqlite';
+import { SYNC_TABLES, touchTriggers } from './syncSchema';
+
+export { SYNC_TABLES };
 
 const DB_NAME = 'mathsth.db';
 
@@ -112,6 +115,30 @@ const MIGRATIONS: Migration[] = [
       }
     },
   },
+  {
+    // Đồng bộ iCloud: mỗi bản ghi có mốc sửa (ms), bản ghi bị xoá được ghi lại để xoá trên máy khác.
+    version: 4,
+    up: async (db: SQLite.SQLiteDatabase) => {
+      const now = Date.now();
+      for (const { table, pk } of SYNC_TABLES) {
+        const cols = await db.getAllAsync<{ name: string }>(`PRAGMA table_info(${table})`);
+        if (!cols.some((c) => c.name === 'updated_at')) {
+          await db.execAsync(`ALTER TABLE ${table} ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0;`);
+        }
+        // Dữ liệu đã có trên máy tính là "sửa lúc nâng cấp", để thắng dữ liệu mặc định của máy mới cài.
+        await db.runAsync(`UPDATE ${table} SET updated_at = ? WHERE updated_at = 0`, now);
+        await db.execAsync(touchTriggers(table, pk));
+      }
+      await db.execAsync(`
+        CREATE TABLE IF NOT EXISTS sync_tombstones (
+          tbl TEXT NOT NULL,
+          id TEXT NOT NULL,
+          deleted_at INTEGER NOT NULL,
+          PRIMARY KEY (tbl, id)
+        );
+      `);
+    },
+  },
 ];
 
 async function runMigrations(db: SQLite.SQLiteDatabase) {
@@ -135,6 +162,7 @@ async function runMigrations(db: SQLite.SQLiteDatabase) {
   await seedDefaults(db);
 }
 
+/** Dữ liệu mặc định có updated_at = 1 (rất cũ) để mọi chỉnh sửa thật đồng bộ từ máy khác đều thắng. */
 async function seedDefaults(db: SQLite.SQLiteDatabase) {
   const wheelCount = await db.getFirstAsync<{ c: number }>(
     'SELECT COUNT(*) as c FROM wheel_segments'
@@ -151,7 +179,7 @@ async function seedDefaults(db: SQLite.SQLiteDatabase) {
     for (let i = 0; i < defaults.length; i++) {
       const d = defaults[i];
       await db.runAsync(
-        'INSERT INTO wheel_segments (id, points, color, sort_order) VALUES (?, ?, ?, ?)',
+        'INSERT INTO wheel_segments (id, points, color, sort_order, updated_at) VALUES (?, ?, ?, ?, 1)',
         `seed-wheel-${i}`,
         d.points,
         d.color,
@@ -173,7 +201,7 @@ async function seedDefaults(db: SQLite.SQLiteDatabase) {
     for (let i = 0; i < defaults.length; i++) {
       const d = defaults[i];
       await db.runAsync(
-        'INSERT INTO rewards (id, name, cost, emoji, sort_order) VALUES (?, ?, ?, ?, ?)',
+        'INSERT INTO rewards (id, name, cost, emoji, sort_order, updated_at) VALUES (?, ?, ?, ?, ?, 1)',
         `seed-reward-${i}`,
         d.name,
         d.cost,
@@ -189,7 +217,7 @@ async function seedDefaults(db: SQLite.SQLiteDatabase) {
   );
   if (!pin) {
     await db.runAsync(
-      'INSERT INTO app_settings (key, value) VALUES (?, ?)',
+      'INSERT INTO app_settings (key, value, updated_at) VALUES (?, ?, 1)',
       'parent_pin',
       '1234'
     );
@@ -200,7 +228,7 @@ async function seedDefaults(db: SQLite.SQLiteDatabase) {
   );
   if ((profileCount?.c ?? 0) === 0) {
     await db.runAsync(
-      'INSERT INTO profiles (id, name, avatar_uri, total_points, grade, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+      'INSERT INTO profiles (id, name, avatar_uri, total_points, grade, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 1)',
       'seed-default-be',
       'Học sinh',
       '🦁',

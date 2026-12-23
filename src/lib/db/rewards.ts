@@ -1,5 +1,6 @@
 import { v4 as uuid } from 'uuid';
 import { getDb } from './database';
+import { markDirty } from '@/lib/sync/dirty';
 
 export type Reward = {
   id: string;
@@ -40,6 +41,7 @@ export async function createReward(
     reward.emoji,
     reward.sortOrder
   );
+  markDirty();
   return reward;
 }
 
@@ -54,11 +56,13 @@ export async function updateReward(id: string, patch: Partial<Omit<Reward, 'id'>
   if (fields.length === 0) return;
   values.push(id);
   await db.runAsync(`UPDATE rewards SET ${fields.join(', ')} WHERE id = ?`, ...values);
+  markDirty();
 }
 
 export async function deleteReward(id: string): Promise<void> {
   const db = await getDb();
   await db.runAsync('DELETE FROM rewards WHERE id = ?', id);
+  markDirty();
 }
 
 export async function recordRedemption(
@@ -76,6 +80,7 @@ export async function recordRedemption(
     reward.cost,
     Date.now()
   );
+  markDirty();
 }
 
 export type WheelSegment = { id: string; points: number; color: string; sortOrder: number };
@@ -104,4 +109,5 @@ export async function replaceWheelSegments(
       i
     );
   }
+  markDirty();
 }

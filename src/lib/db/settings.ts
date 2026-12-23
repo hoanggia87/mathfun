@@ -1,4 +1,5 @@
 import { getDb } from './database';
+import { markDirty } from '@/lib/sync/dirty';
 
 export async function getSetting(key: string): Promise<string | null> {
   const db = await getDb();
@@ -17,6 +18,7 @@ export async function setSetting(key: string, value: string): Promise<void> {
     key,
     value
   );
+  markDirty();
 }
 
 export async function getParentPin(): Promise<string> {

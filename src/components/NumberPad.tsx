@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { feedbackTap } from '@/lib/audio';
-import { colors, fonts, OUTLINE, spacing } from '@/theme';
+import { centerText, colors, fonts, OUTLINE, spacing } from '@/theme';
 
 type Props = {
   value: string;
@@ -45,14 +45,15 @@ export function NumberPad({ value, onChange, onSubmit, disabled, allowDecimal = 
     onChange(value + k);
   };
 
-  const submitDisabled = disabled || value.length === 0;
-  const decimalDisabled = disabled || !allowDecimal || value.includes('.') || value.length === 0;
+  // `disabled` (đang hiện đúng/sai) chỉ khoá cả bàn phím, không làm mờ; phím nào không dùng được mới mờ.
+  const submitDisabled = value.length === 0;
+  const decimalDisabled = !allowDecimal || value.includes('.') || value.length === 0;
   const digit = (d: string, flex = 1) => (
-    <Key key={d} label={d} onPress={() => handleKey(d)} disabled={disabled} flex={flex} />
+    <Key key={d} label={d} onPress={() => handleKey(d)} flex={flex} />
   );
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} pointerEvents={disabled ? 'none' : 'auto'}>
       <View style={styles.numbersCol}>
         <View style={styles.row}>{['7', '8', '9'].map((d) => digit(d))}</View>
         <View style={styles.row}>{['4', '5', '6'].map((d) => digit(d))}</View>
@@ -67,7 +68,7 @@ export function NumberPad({ value, onChange, onSubmit, disabled, allowDecimal = 
           icon={<Ionicons name="backspace-outline" size={30} color={colors.ink} />}
           accessibilityLabel="Xoá một số"
           onPress={() => handleKey('BACK')}
-          disabled={disabled || value.length === 0}
+          disabled={value.length === 0}
           bg={colors.orangeSoft}
           flex={0}
         />
@@ -75,7 +76,7 @@ export function NumberPad({ value, onChange, onSubmit, disabled, allowDecimal = 
           label="C"
           accessibilityLabel="Xoá hết"
           onPress={() => handleKey('CLEAR')}
-          disabled={disabled || value.length === 0}
+          disabled={value.length === 0}
           bg={colors.coralSoft}
           color={colors.coral}
           flex={0}
@@ -174,5 +175,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  keyText: { fontFamily: fonts.extra, fontSize: 30, lineHeight: 38, paddingTop: 4 },
+  keyText: { fontFamily: fonts.extra, fontSize: 30, lineHeight: 38, ...centerText(30, 38) },
 });

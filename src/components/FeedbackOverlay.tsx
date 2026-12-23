@@ -9,7 +9,7 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import { colors, fonts, OUTLINE, radius, spacing } from '@/theme';
+import { centerText, colors, fonts, OUTLINE, radius, spacing } from '@/theme';
 
 type Props = {
   type: 'idle' | 'correct' | 'wrong';
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
     borderWidth: OUTLINE,
     borderColor: colors.ink,
   },
-  streakText: { fontFamily: fonts.extra, fontSize: 22, lineHeight: 28, color: colors.white },
+  streakText: { fontFamily: fonts.extra, fontSize: 22, lineHeight: 28, color: colors.white, ...centerText(22, 28) },
   confettiOrigin: { position: 'absolute' },
   confetti: { position: 'absolute' },
 });

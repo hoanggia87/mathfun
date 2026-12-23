@@ -23,6 +23,7 @@ import {
   type Reward,
 } from '@/lib/db/rewards';
 import { colors, fonts, OUTLINE, radius, spacing, typography } from '@/theme';
+import { useSyncStore } from '@/lib/sync/cloudSync';
 
 const EMOJI_CHOICES = ['🎁', '📺', '🎮', '🍦', '🍫', '🍔', '🎡', '🎬', '🚲', '⚽', '📱', '💝'];
 
@@ -36,10 +37,11 @@ export function ParentRewardsEditScreen() {
 
   const reload = async () => setRewards(await listRewards());
 
+  const syncVersion = useSyncStore((st) => st.version);
   useFocusEffect(
     useCallback(() => {
       reload();
-    }, [])
+    }, [syncVersion])
   );
 
   const openCreate = () => {

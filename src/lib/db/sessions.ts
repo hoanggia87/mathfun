@@ -1,5 +1,6 @@
 import { v4 as uuid } from 'uuid';
 import { getDb } from './database';
+import { markDirty } from '@/lib/sync/dirty';
 
 export type SessionRecord = {
   id: string;
@@ -87,6 +88,7 @@ export async function saveSession(
     record.spinsUsed,
     record.createdAt
   );
+  markDirty();
   return record;
 }
 

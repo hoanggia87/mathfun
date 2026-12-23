@@ -31,7 +31,7 @@ shoot() { # thiết bị, thư mục
     name=${pair%%:*}; screen=${pair##*:}
     xcrun simctl terminate "$SIM" $BID 2>/dev/null || true
     xcrun simctl launch "$SIM" $BID -demoScreen "$screen" >/dev/null
-    sleep 7
+    sleep 9
     xcrun simctl io "$SIM" screenshot "$OUT/$name.png" >/dev/null 2>&1
     echo "  $2/$name.png"
   done

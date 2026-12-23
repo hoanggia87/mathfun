@@ -5,7 +5,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 
 import { ChunkyButton, Screen } from '@/components/ui';
-import { colors, fonts } from '@/theme';
+import { centerText, colors, fonts } from '@/theme';
 import type { RootStackParamList } from '@/navigation/types';
 
 type Nav = NativeStackNavigationProp<RootStackParamList, 'ParentSettings'>;
@@ -53,6 +53,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  title: { fontFamily: fonts.extra, fontSize: 19, lineHeight: 24, color: colors.ink },
-  sub: { fontFamily: fonts.semibold, fontSize: 14, lineHeight: 19, color: colors.inkSoft },
+  title: { fontFamily: fonts.extra, fontSize: 19, lineHeight: 24, color: colors.ink, ...centerText(19, 24) },
+  sub: { fontFamily: fonts.semibold, fontSize: 14, lineHeight: 19, color: colors.inkSoft, ...centerText(14, 19) },
 });

@@ -16,7 +16,7 @@ import { Ionicons } from '@expo/vector-icons';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { feedbackTap } from '@/lib/audio';
-import { colors, fonts, OUTLINE, radius, spacing } from '@/theme';
+import { centerText, colors, fonts, OUTLINE, radius, spacing } from '@/theme';
 
 /** Chiều rộng tối đa của nội dung (iPad vẫn gọn như trên điện thoại). */
 export const CONTENT_MAX_WIDTH = 620;
@@ -96,7 +96,7 @@ export function Screen({
         <View style={styles.headerSide}>
           {showBack && <CircleButton icon="chevron-back" onPress={handleBack} label="Quay lại" />}
         </View>
-        <Text style={styles.headerTitle} numberOfLines={1}>
+        <Text style={[styles.headerTitle, centerText(21, 27)]} numberOfLines={1}>
           {title}
         </Text>
         <View style={[styles.headerSide, { alignItems: 'flex-end' }]}>{right}</View>
@@ -178,6 +178,13 @@ export function CircleButton({
 }
 
 // MARK: - Nút có gờ
+
+/** Bù baseline cho tiêu đề nút, theo cỡ chữ/lineHeight thật sau khi gộp textStyle. */
+function titleCenter(titleSize: number, textStyle?: StyleProp<TextStyle>): TextStyle {
+  const t = StyleSheet.flatten(textStyle) ?? {};
+  const fs = t.fontSize ?? titleSize;
+  return centerText(fs, t.lineHeight ?? (t.fontSize ? fs * 1.28 : titleSize * 1.28));
+}
 
 export type ChunkyVariant = 'primary' | 'accent' | 'plain' | 'dark' | 'danger' | 'option' | 'optionOn';
 
@@ -293,6 +300,7 @@ export function ChunkyButton({
                       style={[
                         { fontFamily: fonts.extra, fontSize: titleSize, lineHeight: titleSize * 1.28, color: v.text },
                         textStyle,
+                        titleCenter(titleSize, textStyle),
                       ]}
                       numberOfLines={2}
                     >
@@ -307,6 +315,7 @@ export function ChunkyButton({
                         lineHeight: 19,
                         color: v.text,
                         opacity: 0.88,
+                        ...centerText(15, 19),
                       }}
                       numberOfLines={2}
                     >
@@ -383,6 +392,8 @@ export function TitleText({
   );
 }
 
+const PILL_CENTER = centerText(15, 20);
+
 /** Nhãn nhỏ dạng viên: "Đúng 3". */
 export function Pill({
   text,
@@ -397,7 +408,7 @@ export function Pill({
 }) {
   return (
     <View style={[styles.pill, { backgroundColor: color }, style]}>
-      <Text style={[styles.pillText, { color: textColor }]} numberOfLines={1}>
+      <Text style={[styles.pillText, PILL_CENTER, { color: textColor }]} numberOfLines={1}>
         {text}
       </Text>
     </View>

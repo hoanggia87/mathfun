@@ -26,7 +26,8 @@ import {
 } from '@/lib/db/profiles';
 import { useProfileStore } from '@/store/profileStore';
 import type { Grade } from '@/lib/questions/types';
-import { colors, fonts, OUTLINE, radius, spacing, typography } from '@/theme';
+import { centerText, colors, fonts, OUTLINE, radius, spacing, typography } from '@/theme';
+import { useSyncStore } from '@/lib/sync/cloudSync';
 
 const GRADES: Grade[] = [1, 2, 3, 4, 5];
 
@@ -43,10 +44,11 @@ export function ParentProfilesEditScreen() {
 
   const reload = async () => setProfiles(await listProfiles());
 
+  const syncVersion = useSyncStore((st) => st.version);
   useFocusEffect(
     useCallback(() => {
       reload();
-    }, [])
+    }, [syncVersion])
   );
 
   const openCreate = () => {
@@ -231,7 +233,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: colors.ink,
   },
-  uploadBtnText: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 21, color: colors.green },
+  uploadBtnText: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 21, color: colors.green, ...centerText(16, 21) },
 
   emojiRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   emojiBtn: {

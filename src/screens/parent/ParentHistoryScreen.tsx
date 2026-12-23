@@ -7,7 +7,8 @@ import { Panel, Screen, StarsRow } from '@/components/ui';
 import { getTopic } from '@/lib/questions/curriculum';
 import { listProfiles, type Profile } from '@/lib/db/profiles';
 import { listSessionsByProfile, type SessionRecord } from '@/lib/db/sessions';
-import { colors, fonts, spacing } from '@/theme';
+import { centerText, colors, fonts, spacing } from '@/theme';
+import { useSyncStore } from '@/lib/sync/cloudSync';
 
 function fmtDate(ts: number) {
   const d = new Date(ts);
@@ -27,6 +28,7 @@ function fmtDuration(sec: number) {
 export function ParentHistoryScreen() {
   const [data, setData] = useState<{ profile: Profile; sessions: SessionRecord[] }[]>([]);
 
+  const syncVersion = useSyncStore((st) => st.version);
   useFocusEffect(
     useCallback(() => {
       (async () => {
@@ -39,7 +41,7 @@ export function ParentHistoryScreen() {
         );
         setData(out);
       })();
-    }, [])
+    }, [syncVersion])
   );
 
   return (
@@ -108,6 +110,6 @@ const styles = StyleSheet.create({
   sessionRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, gap: 10 },
   divider: { borderTopWidth: 1.5, borderTopColor: colors.creamDark },
   accBadge: { width: 52, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
-  accText: { fontFamily: fonts.extra, fontSize: 15, lineHeight: 20, color: colors.white },
+  accText: { fontFamily: fonts.extra, fontSize: 15, lineHeight: 20, color: colors.white, ...centerText(15, 20) },
   sessionTitle: { fontFamily: fonts.extra, fontSize: 16, lineHeight: 21, color: colors.ink },
 });

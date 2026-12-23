@@ -7,7 +7,7 @@ import { Stars } from '@/components/Stars';
 import { ChunkyButton, Panel, Screen, TitleText } from '@/components/ui';
 import { feedbackResult } from '@/lib/audio';
 import { useSessionStore } from '@/store/sessionStore';
-import { colors, fonts, spacing } from '@/theme';
+import { centerText, colors, fonts, spacing } from '@/theme';
 import type { RootStackParamList } from '@/navigation/types';
 
 type Nav = NativeStackNavigationProp<RootStackParamList, 'Result'>;
@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
   accTrack: { alignSelf: 'stretch', height: 14, borderRadius: 7, backgroundColor: colors.creamDark, overflow: 'hidden' },
   accFill: { height: 14, borderRadius: 7, backgroundColor: colors.green },
   spinBadge: { alignItems: 'center', paddingVertical: 14 },
-  spinText: { fontFamily: fonts.extra, fontSize: 22, lineHeight: 28, color: colors.white },
+  spinText: { fontFamily: fonts.extra, fontSize: 22, lineHeight: 28, color: colors.white, ...centerText(22, 28) },
   statRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 10 },
   statDivider: { borderBottomWidth: 1.5, borderBottomColor: colors.creamDark },
 });

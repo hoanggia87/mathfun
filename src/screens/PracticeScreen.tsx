@@ -319,7 +319,7 @@ export function PracticeScreen() {
                 (() => {
                   const longChoice = current.choices!.some((c) => c.length > 4);
                   return (
-                    <View style={styles.choicesBar}>
+                    <View style={styles.choicesBar} pointerEvents={feedback !== 'idle' ? 'none' : 'auto'}>
                       {current.choices!.map((c) => (
                         <ChunkyButton
                           key={c}
@@ -333,7 +333,6 @@ export function PracticeScreen() {
                             setInput(c);
                             handleSubmitInput(c);
                           }}
-                          disabled={feedback !== 'idle'}
                           title={c}
                           textStyle={{ fontSize: longChoice ? 22 : 30, lineHeight: longChoice ? 28 : 38 }}
                           style={styles.choice}

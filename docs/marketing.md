@@ -110,6 +110,7 @@ Tải ngay để bắt đầu hành trình chinh phục toán học! 🚀
 • Thấy ngay số câu đúng và số câu đúng liên tiếp khi đang làm bài.
 • Trang chủ, kết quả, vòng quay may mắn, đổi quà và khu phụ huynh đều được làm mới.
 • Lịch sử bài làm hiện tên dạng bài và tỉ lệ đúng rõ ràng hơn.
+• Đồng bộ iCloud: hồ sơ, điểm, lượt quay, lịch sử bài làm, quà và mã PIN dùng chung giữa iPhone, iPad cùng Apple ID; đổi máy mới không mất tiến độ.
 • Hiển thị gọn đẹp hơn trên iPad, sửa lỗi nhỏ.
 
 Chúc các bạn học vui!

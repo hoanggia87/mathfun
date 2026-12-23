@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, fonts, OUTLINE, spacing } from '@/theme';
+import { centerText, colors, fonts, OUTLINE, spacing } from '@/theme';
 
 /** 4 chấm PIN: rỗng màu kem, đã nhập màu xanh, sai thì viền đỏ cam. */
 export function PinDots({ length, error }: { length: number; error?: boolean }) {
@@ -104,5 +104,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  keyText: { fontFamily: fonts.extra, fontSize: 30, lineHeight: 38, color: colors.ink },
+  keyText: { fontFamily: fonts.extra, fontSize: 30, lineHeight: 38, color: colors.ink, ...centerText(30, 38) },
 });

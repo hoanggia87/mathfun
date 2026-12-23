@@ -1,5 +1,6 @@
 import { v4 as uuid } from 'uuid';
 import { getDb } from './database';
+import { markDirty } from '@/lib/sync/dirty';
 import type { Grade } from '@/lib/questions/types';
 
 export type Profile = {
@@ -64,6 +65,7 @@ export async function createProfile(
     profile.grade,
     profile.createdAt
   );
+  markDirty();
   return profile;
 }
 
@@ -81,11 +83,13 @@ export async function updateProfile(
   if (patch.grade !== undefined) {
     await db.runAsync('UPDATE profiles SET grade = ? WHERE id = ?', patch.grade, id);
   }
+  markDirty();
 }
 
 export async function deleteProfile(id: string): Promise<void> {
   const db = await getDb();
   await db.runAsync('DELETE FROM profiles WHERE id = ?', id);
+  markDirty();
 }
 
 export async function addPoints(id: string, delta: number): Promise<number> {
@@ -99,6 +103,7 @@ export async function addPoints(id: string, delta: number): Promise<number> {
     'SELECT total_points FROM profiles WHERE id = ?',
     id
   );
+  markDirty();
   return row?.total_points ?? 0;
 }
 
@@ -113,6 +118,7 @@ export async function addPendingSpins(id: string, delta: number): Promise<number
     'SELECT pending_spins FROM profiles WHERE id = ?',
     id
   );
+  markDirty();
   return row?.pending_spins ?? 0;
 }
 
@@ -126,6 +132,7 @@ export async function consumePendingSpin(id: string): Promise<number> {
     'SELECT pending_spins FROM profiles WHERE id = ?',
     id
   );
+  markDirty();
   return row?.pending_spins ?? 0;
 }
 

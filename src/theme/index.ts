@@ -1,2 +1,2 @@
 export { colors, OUTLINE } from './colors';
-export { typography, spacing, radius, fonts } from './typography';
+export { typography, spacing, radius, fonts, centerText } from './typography';

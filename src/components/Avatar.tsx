@@ -1,6 +1,7 @@
 import React from 'react';
 import { Image, StyleSheet, Text, View, ViewStyle } from 'react-native';
-import { colors, fonts, OUTLINE } from '@/theme';
+import { centerText, colors, fonts, OUTLINE } from '@/theme';
+import { PHOTO_AVATAR } from '@/lib/sync/snapshot';
 
 type Props = {
   uri: string | null;
@@ -20,7 +21,9 @@ function hashName(name: string): number {
 }
 
 /** Ảnh đại diện tròn viền mực: ảnh thật, emoji hoặc chữ cái đầu. */
-export function Avatar({ uri, name, size = 80, style }: Props) {
+export function Avatar({ uri: rawUri, name, size = 80, style }: Props) {
+  // Ảnh chọn trên máy khác (đồng bộ iCloud chỉ báo "có ảnh"): hiện chữ cái đầu.
+  const uri = rawUri === PHOTO_AVATAR ? null : rawUri;
   const isEmoji = !!uri && /^\p{Emoji}/u.test(uri);
   const frame = { width: size, height: size, borderRadius: size / 2 };
 
@@ -40,7 +43,7 @@ export function Avatar({ uri, name, size = 80, style }: Props) {
         style={
           isEmoji
             ? { fontSize: size * 0.56, lineHeight: size * 0.72 }
-            : { fontSize: size * 0.48, lineHeight: size * 0.62, fontFamily: fonts.extra, color: colors.titleGreen }
+            : { fontSize: size * 0.48, lineHeight: size * 0.62, fontFamily: fonts.extra, color: colors.titleGreen, ...centerText(size * 0.48, size * 0.62) }
         }
       >
         {display}

@@ -8,8 +8,9 @@ import { ChunkyButton, Panel, Pill, Screen, TitleText } from '@/components/ui';
 import { listProfiles, type Profile } from '@/lib/db/profiles';
 import { feedbackTap } from '@/lib/audio';
 import { useProfileStore } from '@/store/profileStore';
-import { colors, fonts, OUTLINE, spacing } from '@/theme';
+import { centerText, colors, fonts, OUTLINE, spacing } from '@/theme';
 import type { RootStackParamList } from '@/navigation/types';
+import { useSyncStore } from '@/lib/sync/cloudSync';
 
 type Nav = NativeStackNavigationProp<RootStackParamList, 'Profiles'>;
 
@@ -20,6 +21,7 @@ export function ProfilesScreen() {
   const [loading, setLoading] = useState(true);
   const { width } = useWindowDimensions();
 
+  const syncVersion = useSyncStore((st) => st.version);
   useFocusEffect(
     useCallback(() => {
       let cancelled = false;
@@ -33,7 +35,7 @@ export function ProfilesScreen() {
       return () => {
         cancelled = true;
       };
-    }, [])
+    }, [syncVersion])
   );
 
   const handleSelect = (p: Profile) => {
@@ -144,7 +146,7 @@ const styles = StyleSheet.create({
   heroHead: { flexDirection: 'row', justifyContent: 'space-between', alignSelf: 'stretch' },
   heroLabel: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 20, color: colors.ink },
   eqRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  eq: { fontFamily: fonts.extra, fontSize: 46, lineHeight: 56, color: colors.ink },
+  eq: { fontFamily: fonts.extra, fontSize: 46, lineHeight: 56, color: colors.ink, ...centerText(46, 56) },
   slot: {
     width: 70,
     height: 60,

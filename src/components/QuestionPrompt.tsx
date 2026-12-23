@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { Question } from '@/lib/questions/types';
-import { colors, fonts } from '@/theme';
+import { centerText, colors, fonts } from '@/theme';
 
 export type SlotState = 'idle' | 'correct' | 'wrong';
 
@@ -46,7 +46,7 @@ export function AnswerSlot({ text, state, size }: { text: string; state: SlotSta
       ]}
     >
       <Text
-        style={{ fontFamily: fonts.extra, fontSize: size, lineHeight: size * 1.25, color: look.fg }}
+        style={{ fontFamily: fonts.extra, fontSize: size, lineHeight: size * 1.25, color: look.fg, ...centerText(size, size * 1.25) }}
         numberOfLines={1}
       >
         {text || '?'}
@@ -98,6 +98,7 @@ export function QuestionPrompt({
               fontSize: size,
               lineHeight: size * 1.3,
               color: op ? colors.green : colors.ink,
+              ...centerText(size, size * 1.3),
             }}
           >
             {t}

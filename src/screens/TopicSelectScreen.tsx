@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { ChunkyButton, Panel, PanelTitle, Screen } from '@/components/ui';
 import { topicsForGradeSemester } from '@/lib/questions/curriculum';
-import { colors, fonts, spacing } from '@/theme';
+import { centerText, colors, fonts, spacing } from '@/theme';
 import type { RootStackParamList } from '@/navigation/types';
 
 type Nav = NativeStackNavigationProp<RootStackParamList, 'TopicSelect'>;
@@ -135,6 +135,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 20,
     color: colors.ink,
+    ...centerText(16, 20),
   },
   smallRow: { flexDirection: 'row', gap: 8, marginTop: spacing.sm + 2 },
   countRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

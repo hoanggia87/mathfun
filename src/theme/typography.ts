@@ -1,4 +1,4 @@
-import { TextStyle } from 'react-native';
+import { Platform, TextStyle } from 'react-native';
 
 const FONT_REGULAR = 'Baloo2_400Regular';
 const FONT_MEDIUM = 'Baloo2_500Medium';
@@ -26,6 +26,19 @@ export const typography = {
   button: { fontSize: 22, lineHeight: 28, fontFamily: FONT_EXTRA },
   question: { fontSize: 28, lineHeight: 38, fontFamily: FONT_BOLD },
 } satisfies Record<string, TextStyle>;
+
+/**
+ * Baloo 2: ascent 1.078em, descent 0.524em (dòng tự nhiên 1.602em). Khi lineHeight nhỏ hơn mức đó,
+ * React Native trên iOS không bù baseline: phần descent giữ ở đáy dòng, phía trên bị cắt bớt, nên
+ * chữ và số nằm lệch lên khoảng 0.2em (thấy rõ trong ô đáp án, phím số, nút bấm).
+ * Trả về style dịch chữ xuống cho tâm chữ hoa/số (~0.30em trên baseline) về giữa dòng.
+ * Chỉ dịch hình vẽ, không đổi kích thước bố cục.
+ */
+export function centerText(fontSize: number, lineHeight: number): TextStyle {
+  if (Platform.OS !== 'ios' || lineHeight >= fontSize * 1.602) return {};
+  const dy = fontSize * (0.524 + 0.3) - lineHeight / 2;
+  return dy > 0.5 ? { transform: [{ translateY: Math.round(dy * 2) / 2 }] } : {};
+}
 
 export const spacing = {
   xs: 4,

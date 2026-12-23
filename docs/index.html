@@ -96,10 +96,18 @@
    },
    {
     "@type": "Question",
+    "name": "Dùng cả iPhone lẫn iPad, hoặc đổi máy mới, có giữ được điểm không?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Có. Từ bản 1.1.0, hồ sơ, điểm, lượt quay, lịch sử bài làm, danh sách quà, vòng quay và mã PIN tự đồng bộ qua iCloud giữa các máy đăng nhập cùng Apple ID, thường sau vài giây đến vài phút khi có mạng. Cần bật iCloud cho Vui Học Toán trong Cài đặt → [tên bạn] → iCloud. Ảnh đại diện chọn từ thư viện ảnh chỉ nằm trên máy đã chọn."
+    }
+   },
+   {
+    "@type": "Question",
     "name": "Có cần tạo tài khoản hay kết nối mạng không?",
     "acceptedAnswer": {
      "@type": "Answer",
-     "text": "Không. Mở ứng dụng là dùng được ngay, kể cả khi không có mạng. Hồ sơ, điểm và lịch sử bài làm chỉ lưu trên chính thiết bị."
+     "text": "Không. Mở ứng dụng là dùng được ngay, kể cả khi không có mạng. Hồ sơ, điểm và lịch sử bài làm lưu trên máy và tự đồng bộ qua iCloud của chính bạn khi có mạng."
     }
    },
    {
@@ -594,7 +602,7 @@ footer a:hover { opacity: 1; text-decoration: underline; }
   <div class="wrap">
     <h2 class="title section-title reveal">Chỉ 3 bước mỗi ngày</h2>
     <div class="steps" style="margin-top:80px">
-      <div class="panel step reveal"><div class="num">1</div><h3>Chọn hồ sơ</h3><p>Mỗi người một hồ sơ riêng với lớp đang học. Anh chị em dùng chung một máy vẫn tách điểm và lịch sử.</p></div>
+      <div class="panel step reveal"><div class="num">1</div><h3>Chọn hồ sơ</h3><p>Mỗi người một hồ sơ riêng với lớp đang học. Anh chị em dùng chung một máy vẫn tách điểm và lịch sử; iPhone, iPad cùng Apple ID dùng chung tiến độ.</p></div>
       <div class="panel step reveal d1"><div class="num">2</div><h3>Chọn dạng bài</h3><p>Chọn học kỳ, đánh dấu các dạng bài muốn ôn và số câu: 10, 20, 50 hoặc 100.</p></div>
       <div class="panel step reveal d2"><div class="num">3</div><h3>Làm bài, nhận thưởng</h3><p>Làm xong được sao và lượt quay may mắn. Đủ điểm thì đổi quà ba mẹ đã đặt.</p></div>
     </div>
@@ -624,7 +632,7 @@ footer a:hover { opacity: 1; text-decoration: underline; }
       <div class="panel reveal"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" fill="#2F8F68" stroke="#262B28" stroke-width="2.5"/><path d="M16 28 l8 8 l15 -17" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h4>Không quảng cáo</h4><p>Không có quảng cáo nào chen vào giữa giờ học.</p></div>
       <div class="panel reveal d1"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" fill="#2F8F68" stroke="#262B28" stroke-width="2.5"/><path d="M16 28 l8 8 l15 -17" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h4>Miễn phí hoàn toàn</h4><p>Mọi tính năng đều miễn phí, không mua trong ứng dụng. Ủng hộ tác giả là tự nguyện.</p></div>
       <div class="panel reveal d2"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" fill="#2F8F68" stroke="#262B28" stroke-width="2.5"/><path d="M16 28 l8 8 l15 -17" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h4>Không cần mạng</h4><p>Dùng được mọi lúc, kể cả trên xe hay khi đi xa.</p></div>
-      <div class="panel reveal d3"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" fill="#2F8F68" stroke="#262B28" stroke-width="2.5"/><path d="M16 28 l8 8 l15 -17" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h4>Không thu thập dữ liệu</h4><p>Không tài khoản; hồ sơ và điểm chỉ lưu trên máy. <a href="privacy.html">Xem chi tiết</a>.</p></div>
+      <div class="panel reveal d3"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" fill="#2F8F68" stroke="#262B28" stroke-width="2.5"/><path d="M16 28 l8 8 l15 -17" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h4>Không thu thập dữ liệu</h4><p>Không tài khoản; hồ sơ và điểm chỉ lưu trên máy và iCloud của chính bạn. <a href="privacy.html">Xem chi tiết</a>.</p></div>
     </div>
   </div>
 </section>
@@ -639,7 +647,8 @@ footer a:hover { opacity: 1; text-decoration: underline; }
       <details class="panel reveal"><summary>Ứng dụng có miễn phí không?</summary><p>Có. Vui Học Toán miễn phí hoàn toàn: không quảng cáo, không mua trong ứng dụng, không cần tài khoản. Ai muốn có thể <a href="#ung-ho">ủng hộ tác giả</a> một khoản nhỏ, hoàn toàn tự nguyện.</p></details>
       <details class="panel reveal"><summary>Ứng dụng theo chương trình nào, cho lớp mấy?</summary><p>Theo chương trình Toán tiểu học bộ sách Chân Trời Sáng Tạo (GDPT 2018), từ lớp 1 đến lớp 5. Mỗi lớp chia theo Học kỳ 1, Học kỳ 2 hoặc ôn cả năm.</p></details>
       <details class="panel reveal"><summary>Có những dạng bài nào?</summary><p>Đếm và so sánh số, cộng trừ có nhớ và không nhớ, bảng nhân chia, phép tính nhiều số, đổi đơn vị đo độ dài, khối lượng, dung tích, tiền Việt Nam, xem giờ, phân số, số thập phân, tỉ số phần trăm, chu vi, diện tích, thể tích, vận tốc và toán có lời văn.</p></details>
-      <details class="panel reveal"><summary>Có cần tạo tài khoản hay kết nối mạng không?</summary><p>Không. Mở ứng dụng là dùng được ngay, kể cả khi không có mạng. Hồ sơ, điểm và lịch sử bài làm chỉ lưu trên chính thiết bị.</p></details>
+      <details class="panel reveal"><summary>Dùng cả iPhone lẫn iPad, hoặc đổi máy mới, có giữ được điểm không?</summary><p>Có. Từ bản 1.1.0, hồ sơ, điểm, lượt quay, lịch sử bài làm, danh sách quà, vòng quay và mã PIN tự đồng bộ qua iCloud giữa các máy đăng nhập cùng Apple ID, thường sau vài giây đến vài phút khi có mạng. Cần bật iCloud cho Vui Học Toán trong Cài đặt → [tên bạn] → iCloud. Ảnh đại diện chọn từ thư viện ảnh chỉ nằm trên máy đã chọn.</p></details>
+      <details class="panel reveal"><summary>Có cần tạo tài khoản hay kết nối mạng không?</summary><p>Không. Mở ứng dụng là dùng được ngay, kể cả khi không có mạng. Hồ sơ, điểm và lịch sử bài làm lưu trên máy và tự đồng bộ qua iCloud của chính bạn khi có mạng.</p></details>
       <details class="panel reveal"><summary>Sao và lượt quay được tính thế nào?</summary><p>Sao tính theo số câu đúng ngay lần đầu: từ 90% được 3 sao, từ 75% được 2 sao, từ 50% được 1 sao. Đạt sao là có lượt quay may mắn; bài càng dài, càng nhiều lượt (bài 10–20 câu: 1–3 lượt, 50 câu: 3–10 lượt, 100 câu: 5–15 lượt).</p></details>
       <details class="panel reveal"><summary>Đổi quà có dùng tiền thật không?</summary><p>Không. Điểm trong app chỉ là điểm ảo kiếm được khi làm bài và quay vòng quay. Phụ huynh tự đặt danh sách quà (xem TV, đi công viên…) trong khu Phụ huynh; khi đổi quà, học sinh báo ba mẹ để nhận quà ngoài đời.</p></details>
       <details class="panel reveal"><summary>Làm sao thêm hồ sơ cho anh chị em?</summary><p>Ở màn chọn hồ sơ, bấm <b>Phụ huynh</b> → nhập PIN → <b>Hồ sơ học sinh</b> → <b>+ Thêm hồ sơ mới</b>. Mỗi hồ sơ có tên, ảnh đại diện, lớp, điểm và lịch sử riêng.</p></details>

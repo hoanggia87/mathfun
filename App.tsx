@@ -36,6 +36,7 @@ import { ParentRewardsEditScreen } from '@/screens/parent/ParentRewardsEditScree
 import { ParentHistoryScreen } from '@/screens/parent/ParentHistoryScreen';
 import { ParentWheelConfigScreen } from '@/screens/parent/ParentWheelConfigScreen';
 import { ParentPinScreen } from '@/screens/parent/ParentPinScreen';
+import { startCloudSync } from '@/lib/sync/cloudSync';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -55,6 +56,7 @@ export default function App() {
     (async () => {
       try {
         await getDb();
+        startCloudSync();
       } catch (e) {
         console.error('DB init failed:', e);
       } finally {

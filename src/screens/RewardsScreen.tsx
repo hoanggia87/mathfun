@@ -10,6 +10,7 @@ import { useProfileStore } from '@/store/profileStore';
 import { feedbackCorrect, feedbackWrong } from '@/lib/audio';
 import { colors, fonts, spacing } from '@/theme';
 import type { RootStackParamList } from '@/navigation/types';
+import { useSyncStore } from '@/lib/sync/cloudSync';
 
 type Nav = NativeStackNavigationProp<RootStackParamList, 'Rewards'>;
 
@@ -19,6 +20,7 @@ export function RewardsScreen() {
   const setCurrent = useProfileStore((s) => s.setCurrent);
   const [rewards, setRewards] = useState<Reward[]>([]);
 
+  const syncVersion = useSyncStore((st) => st.version);
   useFocusEffect(
     useCallback(() => {
       let alive = true;
@@ -29,7 +31,7 @@ export function RewardsScreen() {
       return () => {
         alive = false;
       };
-    }, [])
+    }, [syncVersion])
   );
 
   const handleRedeem = (r: Reward) => {
