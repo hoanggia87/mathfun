@@ -7,7 +7,6 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withSequence,
-  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 
@@ -137,7 +136,11 @@ export function PracticeScreen() {
     if (ok) {
       feedbackCorrect();
       setFeedback('correct');
-      cardScale.value = withSequence(withSpring(1.05, { damping: 8 }), withSpring(1));
+      // Nảy nhẹ rồi về đúng 100%: lò xo damping thấp của Reanimated 4 rung nhiều giây và đè lên các phần xung quanh.
+      cardScale.value = withSequence(
+        withTiming(1.03, { duration: 110 }),
+        withTiming(1, { duration: 170 })
+      );
       if (wrongOnCurrent === 0) setFirstTryCorrect((c) => c + 1);
       const newStreak = streak + 1;
       setStreak(newStreak);
@@ -272,7 +275,14 @@ export function PracticeScreen() {
           </View>
 
           <Animated.View style={[styles.cardWrap, cardAnim]}>
-            <Panel padding={0} style={styles.card}>
+            <Panel
+              padding={0}
+              style={[
+                styles.card,
+                feedback === 'correct' && { borderColor: colors.green },
+                feedback === 'wrong' && { borderColor: colors.coral },
+              ]}
+            >
               <View style={styles.cardHead}>
                 <Text style={styles.topic} numberOfLines={1}>
                   {phase === 'review' ? 'Làm lại câu để dành' : topicLabel}
@@ -304,46 +314,47 @@ export function PracticeScreen() {
                   </View>
                 )}
               </ScrollView>
+              <View style={styles.answerArea}>
+              {isChoice ? (
+                (() => {
+                  const longChoice = current.choices!.some((c) => c.length > 4);
+                  return (
+                    <View style={styles.choicesBar}>
+                      {current.choices!.map((c) => (
+                        <ChunkyButton
+                          key={c}
+                          variant="option"
+                          capsule
+                          size="lg"
+                          silent
+                          depth={5}
+                          onPress={() => {
+                            feedbackTap();
+                            setInput(c);
+                            handleSubmitInput(c);
+                          }}
+                          disabled={feedback !== 'idle'}
+                          title={c}
+                          textStyle={{ fontSize: longChoice ? 22 : 30, lineHeight: longChoice ? 28 : 38 }}
+                          style={styles.choice}
+                        />
+                      ))}
+                    </View>
+                  );
+                })()
+              ) : (
+                <NumberPad
+                  value={input}
+                  onChange={setInput}
+                  onSubmit={() => handleSubmitInput()}
+                  disabled={feedback !== 'idle'}
+                  allowDecimal
+                  allowSign={false}
+                />
+              )}
+              </View>
             </Panel>
           </Animated.View>
-
-          {isChoice ? (
-            (() => {
-              const longChoice = current.choices!.some((c) => c.length > 4);
-              return (
-                <View style={styles.choicesBar}>
-                  {current.choices!.map((c) => (
-                    <ChunkyButton
-                      key={c}
-                      variant="option"
-                      capsule
-                      size="lg"
-                      silent
-                      depth={5}
-                      onPress={() => {
-                        feedbackTap();
-                        setInput(c);
-                        handleSubmitInput(c);
-                      }}
-                      disabled={feedback !== 'idle'}
-                      title={c}
-                      textStyle={{ fontSize: longChoice ? 22 : 30, lineHeight: longChoice ? 28 : 38 }}
-                      style={styles.choice}
-                    />
-                  ))}
-                </View>
-              );
-            })()
-          ) : (
-            <NumberPad
-              value={input}
-              onChange={setInput}
-              onSubmit={() => handleSubmitInput()}
-              disabled={feedback !== 'idle'}
-              allowDecimal
-              allowSign={false}
-            />
-          )}
         </View>
       </SafeAreaView>
 
@@ -362,18 +373,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: spacing.md,
-    paddingTop: spacing.xs,
-    paddingBottom: spacing.sm,
+    paddingTop: spacing.sm,
+    paddingBottom: 12,
     gap: spacing.sm,
   },
-  cardWrap: { flex: 1, paddingHorizontal: spacing.md, paddingBottom: spacing.sm },
+  cardWrap: { flex: 1, paddingHorizontal: spacing.md, paddingBottom: spacing.md },
   card: { flex: 1, overflow: 'hidden' },
   cardHead: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     paddingHorizontal: spacing.md,
-    paddingTop: 14,
+    paddingTop: 16,
   },
   topic: { flex: 1, fontFamily: fonts.extra, fontSize: 15, lineHeight: 20, color: colors.ink },
   count: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 20, color: colors.inkSoft, fontVariant: ['tabular-nums'] },
@@ -394,5 +405,6 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xs,
     paddingBottom: spacing.sm,
   },
+  answerArea: { paddingBottom: spacing.sm },
   choice: { flexBasis: '46%', flexGrow: 1 },
 });

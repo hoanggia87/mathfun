@@ -46,8 +46,8 @@ function StreakBadge({ streak }: { streak: number }) {
   const scale = useSharedValue(0);
   const ty = useSharedValue(40);
   useEffect(() => {
-    scale.value = withDelay(150, withSequence(withSpring(1.15, { damping: 7 }), withSpring(1)));
-    ty.value = withDelay(150, withSpring(0, { damping: 9 }));
+    scale.value = withDelay(150, withSequence(withSpring(1.15, { damping: 7, mass: 1, stiffness: 100 }), withSpring(1)));
+    ty.value = withDelay(150, withSpring(0, { damping: 9, mass: 1, stiffness: 100 }));
   }, [scale, ty]);
   const anim = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }, { translateY: ty.value }],
@@ -120,7 +120,7 @@ function ConfettiPiece({
       withDelay(delay, withTiming(1, { duration: 80 })),
       withDelay(burstDur + fallDur * 0.55, withTiming(0, { duration: fallDur * 0.45 })),
     );
-    scale.value = withDelay(delay, withSpring(1, { damping: 8, stiffness: 180 }));
+    scale.value = withDelay(delay, withSpring(1, { damping: 8, mass: 1, stiffness: 180 }));
     x.value = withDelay(
       delay,
       withSequence(

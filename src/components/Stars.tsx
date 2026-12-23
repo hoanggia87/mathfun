@@ -13,9 +13,9 @@ export function Stars({ stars, size = 64 }: Props) {
   const s3 = useSharedValue(0);
 
   useEffect(() => {
-    s1.value = withDelay(200, withSpring(1, { damping: 8 }));
-    s2.value = withDelay(500, withSpring(1, { damping: 8 }));
-    s3.value = withDelay(800, withSpring(1, { damping: 8 }));
+    s1.value = withDelay(200, withSpring(1, { damping: 8, mass: 1, stiffness: 100 }));
+    s2.value = withDelay(500, withSpring(1, { damping: 8, mass: 1, stiffness: 100 }));
+    s3.value = withDelay(800, withSpring(1, { damping: 8, mass: 1, stiffness: 100 }));
   }, [stars, s1, s2, s3]);
 
   const a1 = useAnimatedStyle(() => ({ transform: [{ scale: s1.value }] }));
