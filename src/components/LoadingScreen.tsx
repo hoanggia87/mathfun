@@ -11,9 +11,9 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
-import { colors, fonts } from '@/theme';
+import { colors } from '@/theme';
 
-const DOT_COLORS = ['#FF8A00', '#FFC107', '#4CAF50'];
+const DOT_COLORS = [colors.green, colors.cream, colors.orange];
 const DOT_PERIOD = 900;
 
 export function LoadingScreen() {
@@ -67,6 +67,6 @@ function Dot({ sv, color }: { sv: SharedValue<number>; color: string }) {
 const styles = StyleSheet.create({
   container: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  text: { fontSize: 28, fontFamily: fonts.bold, color: colors.text, marginRight: 4 },
-  dot: { width: 12, height: 12, borderRadius: 6 },
+  text: { fontSize: 28, fontWeight: '900', color: colors.titleGreen, marginRight: 4 },
+  dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: colors.ink },
 });

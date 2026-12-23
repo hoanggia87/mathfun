@@ -141,12 +141,12 @@ async function seedDefaults(db: SQLite.SQLiteDatabase) {
   );
   if ((wheelCount?.c ?? 0) === 0) {
     const defaults = [
-      { points: 5, color: '#FF6B9D' },
-      { points: 10, color: '#5BC0EB' },
-      { points: 20, color: '#52B788' },
-      { points: 5, color: '#FF8A00' },
-      { points: 50, color: '#9B5DE5' },
-      { points: 10, color: '#FFC107' },
+      { points: 5, color: '#2F8F68' },
+      { points: 10, color: '#F39C2C' },
+      { points: 20, color: '#E4573D' },
+      { points: 5, color: '#3E7CB1' },
+      { points: 50, color: '#F2A21B' },
+      { points: 10, color: '#8E5BB5' },
     ];
     for (let i = 0; i < defaults.length; i++) {
       const d = defaults[i];

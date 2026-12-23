@@ -1,13 +1,13 @@
 import React, { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 
 import { Avatar } from '@/components/Avatar';
-import { Stars } from '@/components/Stars';
+import { Panel, Screen, StarsRow } from '@/components/ui';
+import { getTopic } from '@/lib/questions/curriculum';
 import { listProfiles, type Profile } from '@/lib/db/profiles';
 import { listSessionsByProfile, type SessionRecord } from '@/lib/db/sessions';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, fonts, spacing } from '@/theme';
 
 function fmtDate(ts: number) {
   const d = new Date(ts);
@@ -43,75 +43,71 @@ export function ParentHistoryScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.container} edges={['bottom']}>
-      <ScrollView contentContainerStyle={styles.scroll}>
-        {data.map(({ profile, sessions }) => (
-          <View key={profile.id} style={styles.profileBlock}>
-            <View style={styles.profileHeader}>
-              <Avatar uri={profile.avatarUri} name={profile.name} size={48} />
-              <View style={{ flex: 1, marginLeft: spacing.md }}>
-                <Text style={typography.h3}>{profile.name}</Text>
-                <Text style={[typography.caption, { color: colors.textMuted }]}>
-                  {sessions.length} lần làm bài • ⭐ {profile.totalPoints} điểm
-                </Text>
-              </View>
-            </View>
-
-            {sessions.length === 0 && (
-              <Text style={[typography.body, { color: colors.textMuted, textAlign: 'center', padding: spacing.lg }]}>
-                Chưa có lịch sử
+    <Screen title="Lịch sử bài làm" contentStyle={{ gap: 14 }}>
+      {data.map(({ profile, sessions }) => (
+        <Panel key={profile.id} style={{ gap: 4 }}>
+          <View style={styles.profileHeader}>
+            <Avatar uri={profile.avatarUri} name={profile.name} size={48} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.name}>{profile.name}</Text>
+              <Text style={styles.meta}>
+                Lớp {profile.grade} · {sessions.length} lần làm bài · ★ {profile.totalPoints} điểm
               </Text>
-            )}
-
-            {sessions.map((s) => {
-              const acc = Math.round((s.correctCount / s.totalQuestions) * 100);
-              return (
-                <View key={s.id} style={styles.sessionRow}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={typography.body}>
-                      Lớp {s.grade} • HK{s.semester} • {s.totalQuestions} câu
-                    </Text>
-                    <Text style={[typography.caption, { color: colors.textMuted, marginTop: 2 }]}>
-                      {fmtDate(s.createdAt)} • ⏱ {fmtDuration(s.durationSeconds)} • {acc}% đúng
-                    </Text>
-                  </View>
-                  <Stars stars={s.stars} size={20} />
-                </View>
-              );
-            })}
+            </View>
           </View>
-        ))}
 
-        {data.length === 0 && (
-          <Text style={[typography.body, { color: colors.textMuted, textAlign: 'center', padding: spacing.xl }]}>
-            Chưa có hồ sơ nào
-          </Text>
-        )}
-      </ScrollView>
-    </SafeAreaView>
+          {sessions.length === 0 && <Text style={styles.empty}>Chưa có lịch sử</Text>}
+
+          {sessions.map((s, i) => {
+            const acc = Math.round((s.correctCount / s.totalQuestions) * 100);
+            const topicNames = s.topics.map((k) => getTopic(k)?.label).filter(Boolean);
+            const title =
+              topicNames.length === 1 ? topicNames[0] : `${topicNames.length || s.topics.length} dạng bài`;
+            return (
+              <View key={s.id} style={[styles.sessionRow, i > 0 && styles.divider]}>
+                <View style={[styles.accBadge, { backgroundColor: acc >= 90 ? colors.green : acc >= 50 ? colors.orange : colors.coral }]}>
+                  <Text style={styles.accText}>{acc}%</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.sessionTitle} numberOfLines={1}>
+                    {title} · {s.totalQuestions} câu
+                  </Text>
+                  <Text style={styles.meta}>
+                    {fmtDate(s.createdAt)} · {fmtDuration(s.durationSeconds)}
+                  </Text>
+                </View>
+                <StarsRow count={s.stars} size={18} />
+              </View>
+            );
+          })}
+        </Panel>
+      ))}
+
+      {data.length === 0 && (
+        <Panel>
+          <Text style={styles.empty}>Chưa có hồ sơ nào</Text>
+        </Panel>
+      )}
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.bg },
-  scroll: { padding: spacing.md, gap: spacing.lg },
-  profileBlock: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.md,
-    gap: spacing.sm,
-  },
   profileHeader: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.md,
     paddingBottom: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    marginBottom: spacing.xs,
+    borderBottomWidth: 2,
+    borderBottomColor: colors.ink,
   },
-  sessionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: spacing.sm,
-    gap: spacing.sm,
-  },
+  name: { fontFamily: fonts.extra, fontSize: 20, lineHeight: 26, color: colors.ink },
+  meta: { fontFamily: fonts.bold, fontSize: 13, lineHeight: 18, color: colors.inkSoft },
+  empty: { fontFamily: fonts.semibold, fontSize: 16, color: colors.inkSoft, textAlign: 'center', padding: spacing.md },
+  sessionRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, gap: 10 },
+  divider: { borderTopWidth: 1.5, borderTopColor: colors.creamDark },
+  accBadge: { width: 52, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  accText: { fontFamily: fonts.extra, fontSize: 15, lineHeight: 20, color: colors.white },
+  sessionTitle: { fontFamily: fonts.extra, fontSize: 16, lineHeight: 21, color: colors.ink },
 });

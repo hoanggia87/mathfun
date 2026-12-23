@@ -10,6 +10,8 @@ export type RootStackParamList = {
     semester: Semester | 'all';
     topics: string[];
     count: number;
+    /** Dùng bộ câu hỏi dựng sẵn trong sessionStore (chế độ demo chụp ảnh). */
+    preset?: { input?: string; wrong?: boolean };
   };
   Result: { sessionId: string };
   Wheel: { sessionId?: string } | undefined;

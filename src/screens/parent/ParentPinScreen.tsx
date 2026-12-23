@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Alert, StyleSheet, Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import { Button } from '@/components/Button';
+import { PinDots, PinPad } from '@/components/PinPad';
+import { Panel, Screen } from '@/components/ui';
 import { setParentPin } from '@/lib/db/settings';
 import { feedbackTap } from '@/lib/audio';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, fonts } from '@/theme';
 import type { RootStackParamList } from '@/navigation/types';
 
 type Nav = NativeStackNavigationProp<RootStackParamList, 'ParentPin'>;
@@ -58,60 +58,16 @@ export function ParentPinScreen() {
   const currentPin = step === 'new' ? newPin : confirmPin;
 
   return (
-    <SafeAreaView style={styles.container} edges={['bottom']}>
-      <View style={styles.content}>
-        <Text style={typography.h2}>{step === 'new' ? 'Nhập PIN mới' : 'Xác nhận PIN mới'}</Text>
-
-        <View style={styles.dots}>
-          {[0, 1, 2, 3].map((i) => (
-            <View
-              key={i}
-              style={[styles.dot, currentPin.length > i && styles.dotFilled]}
-            />
-          ))}
-        </View>
-
-        <View style={styles.pad}>
-          {[
-            ['1', '2', '3'],
-            ['4', '5', '6'],
-            ['7', '8', '9'],
-            ['', '0', '⌫'],
-          ].map((row, i) => (
-            <View key={i} style={styles.padRow}>
-              {row.map((d, j) => {
-                if (d === '') return <View key={j} style={styles.padBtn} />;
-                if (d === '⌫') {
-                  return (
-                    <Pressable key={j} onPress={onBack} style={({ pressed }) => [styles.padBtn, { opacity: pressed ? 0.7 : 1 }]}>
-                      <Text style={styles.padText}>⌫</Text>
-                    </Pressable>
-                  );
-                }
-                return (
-                  <Pressable key={j} onPress={() => onDigit(d)} style={({ pressed }) => [styles.padBtn, { opacity: pressed ? 0.7 : 1 }]}>
-                    <Text style={styles.padText}>{d}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          ))}
-        </View>
-
-        <Button title="Hủy" onPress={() => nav.goBack()} variant="ghost" size="md" />
-      </View>
-    </SafeAreaView>
+    <Screen title="Đổi PIN" center contentStyle={{ alignItems: 'center', gap: 22 }}>
+      <Panel style={{ alignItems: 'center', gap: 16, alignSelf: 'stretch' }}>
+        <Text style={styles.title}>{step === 'new' ? 'Nhập PIN mới' : 'Nhập lại PIN mới'}</Text>
+        <PinDots length={currentPin.length} />
+      </Panel>
+      <PinPad onDigit={onDigit} onBack={onBack} />
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.bg },
-  content: { flex: 1, alignItems: 'center', padding: spacing.lg, paddingTop: spacing.xl, gap: spacing.md },
-  dots: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.lg },
-  dot: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.border, backgroundColor: colors.surface },
-  dotFilled: { backgroundColor: colors.primary, borderColor: colors.primary },
-  pad: { gap: spacing.md, marginTop: spacing.lg },
-  padRow: { flexDirection: 'row', gap: spacing.md },
-  padBtn: { width: 80, height: 80, borderRadius: 40, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  padText: { ...typography.h1, color: colors.text },
+  title: { fontFamily: fonts.extra, fontSize: 24, lineHeight: 30, color: colors.ink },
 });

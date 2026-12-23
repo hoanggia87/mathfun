@@ -14,16 +14,17 @@ export const fonts = {
   extra: FONT_EXTRA,
 };
 
+/** Baloo 2 có khoảng trống trên dòng lớn: lineHeight ≈ 1.25 × cỡ chữ cho gọn. */
 export const typography = {
-  display: { fontSize: 48, fontFamily: FONT_EXTRA, letterSpacing: -1 },
-  h1: { fontSize: 32, fontFamily: FONT_EXTRA },
-  h2: { fontSize: 26, fontFamily: FONT_BOLD },
-  h3: { fontSize: 22, fontFamily: FONT_SEMIBOLD },
-  body: { fontSize: 18, fontFamily: FONT_MEDIUM },
-  bodyLg: { fontSize: 22, fontFamily: FONT_MEDIUM },
-  caption: { fontSize: 14, fontFamily: FONT_MEDIUM },
-  button: { fontSize: 22, fontFamily: FONT_BOLD, letterSpacing: 0.5 },
-  question: { fontSize: 32, fontFamily: FONT_BOLD },
+  display: { fontSize: 48, lineHeight: 58, fontFamily: FONT_EXTRA },
+  h1: { fontSize: 32, lineHeight: 40, fontFamily: FONT_EXTRA },
+  h2: { fontSize: 26, lineHeight: 33, fontFamily: FONT_EXTRA },
+  h3: { fontSize: 21, lineHeight: 27, fontFamily: FONT_BOLD },
+  body: { fontSize: 17, lineHeight: 23, fontFamily: FONT_SEMIBOLD },
+  bodyLg: { fontSize: 20, lineHeight: 27, fontFamily: FONT_SEMIBOLD },
+  caption: { fontSize: 15, lineHeight: 20, fontFamily: FONT_BOLD },
+  button: { fontSize: 22, lineHeight: 28, fontFamily: FONT_EXTRA },
+  question: { fontSize: 28, lineHeight: 38, fontFamily: FONT_BOLD },
 } satisfies Record<string, TextStyle>;
 
 export const spacing = {
@@ -36,9 +37,9 @@ export const spacing = {
 };
 
 export const radius = {
-  sm: 8,
+  sm: 10,
   md: 16,
-  lg: 24,
-  xl: 32,
+  lg: 22,
+  xl: 26,
   pill: 999,
 };

@@ -9,14 +9,14 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, fonts, OUTLINE, radius, spacing } from '@/theme';
 
 type Props = {
   type: 'idle' | 'correct' | 'wrong';
   streak?: number;
 };
 
-const PARTICLE_EMOJIS = ['⭐', '✨', '🌟', '💫', '🎉', '🎊', '🥳', '💖', '🌈', '🍭'];
+const PARTICLE_EMOJIS = ['⭐', '✨', '🌟', '🎉', '🎊', '🧡', '💚'];
 const CONFETTI_COUNT = 40;
 
 export function FeedbackOverlay({ type, streak = 0 }: Props) {
@@ -54,7 +54,7 @@ function StreakBadge({ streak }: { streak: number }) {
   }));
   return (
     <Animated.View style={[styles.streakPill, anim]}>
-      <Text style={styles.streakText}>🔥 {streak} câu liên tiếp!</Text>
+      <Text style={styles.streakText}>Đúng {streak} câu liền!</Text>
     </Animated.View>
   );
 }
@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
   },
   flash: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: '#52B788',
+    backgroundColor: colors.green,
   },
   streakPill: {
     position: 'absolute',
@@ -174,14 +174,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
     borderRadius: radius.pill,
-    backgroundColor: colors.primary,
-    shadowColor: '#000',
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 4,
+    backgroundColor: colors.orange,
+    borderWidth: OUTLINE,
+    borderColor: colors.ink,
   },
-  streakText: { ...typography.h3, color: colors.textInverse },
+  streakText: { fontFamily: fonts.extra, fontSize: 22, lineHeight: 28, color: colors.white },
   confettiOrigin: { position: 'absolute' },
   confetti: { position: 'absolute' },
 });

@@ -1,15 +1,14 @@
 import React, { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import { Button } from '@/components/Button';
+import { ChunkyButton, Panel, Pill, ProgressBar, Screen, TitleText } from '@/components/ui';
 import { listRewards, recordRedemption, type Reward } from '@/lib/db/rewards';
 import { addPoints, getProfile } from '@/lib/db/profiles';
 import { useProfileStore } from '@/store/profileStore';
 import { feedbackCorrect, feedbackWrong } from '@/lib/audio';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, fonts, spacing } from '@/theme';
 import type { RootStackParamList } from '@/navigation/types';
 
 type Nav = NativeStackNavigationProp<RootStackParamList, 'Rewards'>;
@@ -50,86 +49,68 @@ export function RewardsScreen() {
           const refreshed = await getProfile(profile.id);
           if (refreshed) setCurrent(refreshed);
           feedbackCorrect();
-          Alert.alert('Đổi quà thành công 🎉', `Bạn đã đổi "${r.name}". Hãy báo phụ huynh để nhận quà nhé!`);
+          Alert.alert('Đổi quà thành công', `Bạn đã đổi "${r.name}". Hãy báo phụ huynh để nhận quà nhé!`);
         },
       },
     ]);
   };
 
+  const points = profile?.totalPoints ?? 0;
+
   return (
-    <SafeAreaView style={styles.container} edges={['bottom']}>
-      <View style={styles.header}>
-        <Text style={typography.h2}>Đổi quà 🎁</Text>
-        <Text style={[typography.h3, { color: colors.primary }]}>⭐ {profile?.totalPoints ?? 0}</Text>
+    <Screen title="Đổi quà" right={<Pill text={`★ ${points}`} />} contentStyle={{ gap: 14 }}>
+      <View style={{ marginVertical: spacing.sm }}>
+        <TitleText text="KHO QUÀ" size={40} />
+        <TitleText text={`ĐANG CÓ ${points} ĐIỂM`} size={20} color={colors.ink} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.list}>
-        {rewards.map((r) => {
-          const canAfford = (profile?.totalPoints ?? 0) >= r.cost;
-          return (
-            <View key={r.id} style={styles.row}>
+      {rewards.map((r) => {
+        const canAfford = points >= r.cost;
+        return (
+          <Panel key={r.id} style={styles.row}>
+            <View style={styles.emojiBox}>
               <Text style={styles.emoji}>{r.emoji}</Text>
-              <View style={{ flex: 1 }}>
-                <Text style={typography.h3}>{r.name}</Text>
-                <Text style={[typography.caption, { color: colors.primary, marginTop: 2 }]}>
-                  ⭐ {r.cost} điểm
-                </Text>
-              </View>
-              <Pressable
-                onPress={() => handleRedeem(r)}
-                disabled={!canAfford}
-                style={({ pressed }) => [
-                  styles.redeemBtn,
-                  { backgroundColor: canAfford ? colors.primary : colors.border },
-                  { opacity: pressed ? 0.85 : 1 },
-                ]}
-              >
-                <Text style={styles.redeemText}>{canAfford ? 'Đổi' : 'Thiếu'}</Text>
-              </Pressable>
             </View>
-          );
-        })}
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text style={styles.name} numberOfLines={2}>
+                {r.name}
+              </Text>
+              <Text style={styles.cost}>★ {r.cost} điểm</Text>
+              {!canAfford && <ProgressBar value={points / r.cost} color={colors.orange} height={8} />}
+            </View>
+            <ChunkyButton
+              variant={canAfford ? 'primary' : 'option'}
+              size="sm"
+              capsule
+              title={canAfford ? 'Đổi' : `Còn ${r.cost - points}`}
+              silent={!canAfford}
+              onPress={() => handleRedeem(r)}
+            />
+          </Panel>
+        );
+      })}
 
-        {rewards.length === 0 && (
-          <Text style={[typography.body, { color: colors.textMuted, textAlign: 'center', marginTop: spacing.xl }]}>
-            Chưa có quà. Phụ huynh hãy thêm quà trong phần Cài đặt nhé!
-          </Text>
-        )}
-      </ScrollView>
-
-      <View style={styles.footer}>
-        <Button title="Quay lại" onPress={() => nav.goBack()} variant="ghost" size="md" fullWidth />
-      </View>
-    </SafeAreaView>
+      {rewards.length === 0 && (
+        <Panel>
+          <Text style={styles.empty}>Chưa có quà. Phụ huynh hãy thêm quà trong phần Phụ huynh nhé!</Text>
+        </Panel>
+      )}
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.bg },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
+  emojiBox: {
+    width: 60,
+    height: 60,
+    borderRadius: 18,
+    backgroundColor: colors.white,
     alignItems: 'center',
-    padding: spacing.lg,
-    backgroundColor: colors.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    justifyContent: 'center',
   },
-  list: { padding: spacing.md, gap: spacing.md },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    padding: spacing.md,
-    borderRadius: radius.lg,
-    gap: spacing.md,
-  },
-  emoji: { fontSize: 48 },
-  redeemBtn: {
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.lg,
-    borderRadius: radius.pill,
-  },
-  redeemText: { ...typography.button, color: colors.textInverse, fontSize: 18 },
-  footer: { padding: spacing.md },
+  emoji: { fontSize: 34, lineHeight: 42 },
+  name: { fontFamily: fonts.extra, fontSize: 19, lineHeight: 24, color: colors.ink },
+  cost: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 20, color: colors.orangeDark },
+  empty: { fontFamily: fonts.semibold, fontSize: 16, lineHeight: 22, color: colors.inkSoft, textAlign: 'center' },
 });

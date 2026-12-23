@@ -10,7 +10,7 @@
 
 ## ✨ Tính năng chính
 
-- 📚 **Lớp 1-5** với 50+ dạng bài tập theo SGK
+- 📚 **Lớp 1-5** với 57 dạng bài tập theo SGK
 - 🎯 **3 dạng câu hỏi**: điền số, trắc nghiệm, toán giải
 - ⭐ **Hệ thống sao** (1-3 sao theo độ chính xác)
 - 🎡 **Vòng quay may mắn** đổi điểm thưởng
@@ -76,17 +76,18 @@ npx expo start --go        # Mở Expo Go mode
 node scripts/generate-assets.mjs
 ```
 
-### Build production
+### Ảnh App Store & trang web
 ```bash
-# Cài EAS CLI nếu chưa có
-npm install -g eas-cli
-eas login
+sh scripts/store-screenshots.sh   # build bản demo (EXPO_PUBLIC_DEMO=1), chụp iPhone 6.9" + iPad 13", xuất docs/img
+swift scripts/og_image.swift      # ảnh chia sẻ docs/img/og.jpg
+swift scripts/donate_qr.swift     # mã VietQR ủng hộ docs/ung-ho/qr.png
+```
 
-# Build IPA cho iOS
-eas build --platform ios --profile production
-
-# Submit lên App Store Connect
-eas submit --platform ios
+### Phát hành
+```bash
+# tăng expo.version / expo.ios.buildNumber trong app.json, thêm mục "### Version x.y.z" trong docs/marketing.md
+sh scripts/release.sh                          # archive + ký + upload (API key ở ~/.appstoreconnect)
+node scripts/asc/submit.mjs --screenshots      # "Có gì mới", ảnh chụp, gắn build, nộp Apple duyệt
 ```
 
 ---
@@ -106,13 +107,14 @@ Migrations tự động chạy khi mở DB lần đầu, idempotent.
 
 ---
 
-## 🎨 Brand colors
+## 🎨 Giao diện
 
-- Primary (cam): `#FF8A00`
-- Accent (hồng): `#FF6B9D`
-- Bg (vàng kem): `#FFF8E1`
-- Success (xanh lá): `#52B788`
-- Star (vàng): `#FFC107`
+Cùng phong cách với [Cửu Chương Vui](https://hoanggia87.github.io/BangCuuChuong): nền cam vàng, thẻ kem viền mực đậm,
+nút phẳng có gờ dưới (lún xuống khi bấm), tiêu đề xanh đậm viền trắng. Thành phần dùng chung ở `src/components/ui.tsx`.
+
+- Nền (sun): `#F9B442` · Thẻ (cream): `#FFF8EC` · Viền/chữ (ink): `#262B28`
+- Chính (xanh lá): `#2F8F68` · Phụ (cam): `#F39C2C` · Sai (đỏ cam): `#E4573D` · Sao (vàng): `#F2A21B`
+- Tiêu đề: `#2B6E4E`
 
 ---
 

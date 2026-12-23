@@ -11,12 +11,12 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import * as ImagePicker from 'expo-image-picker';
 
 import { Avatar, DEFAULT_AVATARS } from '@/components/Avatar';
 import { Button } from '@/components/Button';
+import { CircleButton, Panel, Screen } from '@/components/ui';
 import {
   createProfile,
   deleteProfile,
@@ -26,7 +26,7 @@ import {
 } from '@/lib/db/profiles';
 import { useProfileStore } from '@/store/profileStore';
 import type { Grade } from '@/lib/questions/types';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, fonts, OUTLINE, radius, spacing, typography } from '@/theme';
 
 const GRADES: Grade[] = [1, 2, 3, 4, 5];
 
@@ -124,46 +124,38 @@ export function ParentProfilesEditScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['bottom']}>
-      <ScrollView contentContainerStyle={styles.list}>
+    <Screen
+      title="Hồ sơ học sinh"
+      footer={<Button title="+ Thêm hồ sơ mới" onPress={openCreate} size="lg" fullWidth />}
+      contentStyle={{ gap: 12 }}
+    >
         {profiles.map((p) => (
-          <View key={p.id} style={styles.row}>
+          <Panel key={p.id} style={styles.row}>
             <Avatar uri={p.avatarUri} name={p.name} size={56} />
             <View style={{ flex: 1 }}>
-              <Text style={typography.h3}>{p.name}</Text>
-              <Text style={[typography.caption, { color: colors.textMuted }]}>
-                Lớp {p.grade} • ⭐ {p.totalPoints} điểm
+              <Text style={styles.name}>{p.name}</Text>
+              <Text style={styles.meta}>
+                Lớp {p.grade} · ★ {p.totalPoints} điểm
               </Text>
             </View>
-            <Pressable onPress={() => openEdit(p)} style={styles.iconBtn}>
-              <Text style={{ fontSize: 22 }}>✏️</Text>
-            </Pressable>
-            <Pressable onPress={() => handleDelete(p)} style={styles.iconBtn}>
-              <Text style={{ fontSize: 22 }}>🗑️</Text>
-            </Pressable>
-          </View>
+            <CircleButton icon="pencil" label={`Sửa ${p.name}`} onPress={() => openEdit(p)} size={40} />
+            <CircleButton icon="trash" label={`Xoá ${p.name}`} onPress={() => handleDelete(p)} size={40} color={colors.coralSoft} iconColor={colors.coral} />
+          </Panel>
         ))}
-      </ScrollView>
-
-      <View style={styles.footer}>
-        <Button title="+ Thêm hồ sơ mới" onPress={openCreate} size="lg" fullWidth />
-      </View>
 
       <Modal visible={showModal} animationType="slide" transparent onRequestClose={() => setShowModal(false)}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalWrap}>
           <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: spacing.xl }} keyboardShouldPersistTaps="handled">
-            <Text style={typography.h2}>{editing ? 'Sửa hồ sơ' : 'Thêm hồ sơ mới'}</Text>
+            <Text style={styles.modalTitle}>{editing ? 'Sửa hồ sơ' : 'Thêm hồ sơ mới'}</Text>
 
             <View style={styles.avatarSection}>
               <Avatar uri={avatarUri} name={name || 'Học sinh'} size={100} />
               <Pressable onPress={pickImage} style={styles.uploadBtn}>
-                <Text style={styles.uploadBtnText}>📷 Chọn ảnh từ thư viện</Text>
+                <Text style={styles.uploadBtnText}>Chọn ảnh từ thư viện</Text>
               </Pressable>
             </View>
 
-            <Text style={[typography.body, { marginTop: spacing.md, marginBottom: spacing.xs }]}>
-              Hoặc chọn avatar
-            </Text>
+            <Text style={styles.label}>Hoặc chọn avatar</Text>
             <View style={styles.emojiRow}>
               {DEFAULT_AVATARS.map((e) => (
                 <Pressable
@@ -176,9 +168,7 @@ export function ParentProfilesEditScreen() {
               ))}
             </View>
 
-            <Text style={[typography.body, { marginTop: spacing.md, marginBottom: spacing.xs }]}>
-              Tên học sinh
-            </Text>
+            <Text style={styles.label}>Tên học sinh</Text>
             <TextInput
               value={name}
               onChangeText={setName}
@@ -188,9 +178,7 @@ export function ParentProfilesEditScreen() {
               maxLength={20}
             />
 
-            <Text style={[typography.body, { marginTop: spacing.md, marginBottom: spacing.xs }]}>
-              Lớp đang học
-            </Text>
+            <Text style={styles.label}>Lớp đang học</Text>
             <View style={styles.gradeRow}>
               {GRADES.map((g) => (
                 <Pressable
@@ -212,72 +200,72 @@ export function ParentProfilesEditScreen() {
           </ScrollView>
         </KeyboardAvoidingView>
       </Modal>
-    </SafeAreaView>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.bg },
-  list: { padding: spacing.md, gap: spacing.md },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    padding: spacing.md,
-    borderRadius: radius.lg,
-    gap: spacing.md,
-  },
-  iconBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  footer: { padding: spacing.md, borderTopWidth: 1, borderTopColor: colors.border },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12 },
+  name: { fontFamily: fonts.extra, fontSize: 20, lineHeight: 26, color: colors.ink },
+  meta: { fontFamily: fonts.bold, fontSize: 14, lineHeight: 19, color: colors.inkSoft },
+  label: { fontFamily: fonts.extra, fontSize: 17, lineHeight: 22, color: colors.ink, marginTop: spacing.md, marginBottom: spacing.xs },
 
-  modalWrap: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
+  modalWrap: { flex: 1, backgroundColor: 'rgba(38,43,40,0.55)', justifyContent: 'flex-end' },
   modal: {
-    backgroundColor: colors.bg,
+    backgroundColor: colors.cream,
     padding: spacing.lg,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
+    borderWidth: OUTLINE,
+    borderBottomWidth: 0,
+    borderColor: colors.ink,
     maxHeight: '90%',
   },
+  modalTitle: { fontFamily: fonts.extra, fontSize: 26, lineHeight: 32, color: colors.ink },
   avatarSection: { alignItems: 'center', gap: spacing.sm, marginTop: spacing.md },
   uploadBtn: {
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: colors.white,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderRadius: radius.pill,
+    borderWidth: 2,
+    borderColor: colors.ink,
   },
-  uploadBtnText: { ...typography.body, color: colors.primary },
+  uploadBtnText: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 21, color: colors.green },
 
   emojiRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   emojiBtn: {
-    width: 56,
-    height: 56,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
+    width: 54,
+    height: 54,
+    borderRadius: 16,
+    backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: 'transparent',
+    borderColor: 'rgba(38,43,40,0.15)',
   },
-  emojiBtnOn: { borderColor: colors.primary, backgroundColor: colors.surfaceAlt },
+  emojiBtnOn: { borderColor: colors.green, borderWidth: 3, backgroundColor: colors.greenSoft },
 
   input: {
     ...typography.bodyLg,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.white,
     borderRadius: radius.md,
-    padding: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 12,
     borderWidth: 2,
-    borderColor: colors.border,
+    borderColor: colors.ink,
+    color: colors.ink,
   },
 
   gradeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   gradeBtn: {
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
+    borderRadius: radius.pill,
+    backgroundColor: colors.white,
     borderWidth: 2,
-    borderColor: colors.border,
+    borderColor: 'rgba(38,43,40,0.22)',
   },
-  gradeBtnOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  gradeText: { ...typography.body, color: colors.text, fontWeight: '700' },
+  gradeBtnOn: { backgroundColor: colors.green, borderColor: colors.greenDark },
+  gradeText: { fontFamily: fonts.extra, fontSize: 16, lineHeight: 21, color: colors.ink },
 });

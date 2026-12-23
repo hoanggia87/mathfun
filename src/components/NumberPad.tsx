@@ -1,7 +1,8 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, spacing, typography } from '@/theme';
+import { feedbackTap } from '@/lib/audio';
+import { colors, fonts, OUTLINE, spacing } from '@/theme';
 
 type Props = {
   value: string;
@@ -12,9 +13,11 @@ type Props = {
   allowSign?: boolean;
 };
 
+/** Bàn phím số chữ to: phím kem viền mực có gờ, phím ✓ xanh cao gấp đôi. */
 export function NumberPad({ value, onChange, onSubmit, disabled, allowDecimal = true, allowSign = false }: Props) {
   const handleKey = (k: string) => {
     if (disabled) return;
+    feedbackTap();
     if (k === 'OK') {
       if (value.length > 0) onSubmit();
       return;
@@ -44,96 +47,112 @@ export function NumberPad({ value, onChange, onSubmit, disabled, allowDecimal = 
 
   const submitDisabled = disabled || value.length === 0;
   const decimalDisabled = disabled || !allowDecimal || value.includes('.') || value.length === 0;
+  const digit = (d: string, flex = 1) => (
+    <Key key={d} label={d} onPress={() => handleKey(d)} disabled={disabled} flex={flex} />
+  );
 
   return (
     <View style={styles.container}>
       <View style={styles.numbersCol}>
+        <View style={styles.row}>{['7', '8', '9'].map((d) => digit(d))}</View>
+        <View style={styles.row}>{['4', '5', '6'].map((d) => digit(d))}</View>
+        <View style={styles.row}>{['1', '2', '3'].map((d) => digit(d))}</View>
         <View style={styles.row}>
-          <NumKey label="7" onPress={() => handleKey('7')} disabled={disabled} />
-          <NumKey label="8" onPress={() => handleKey('8')} disabled={disabled} />
-          <NumKey label="9" onPress={() => handleKey('9')} disabled={disabled} />
-        </View>
-        <View style={styles.row}>
-          <NumKey label="4" onPress={() => handleKey('4')} disabled={disabled} />
-          <NumKey label="5" onPress={() => handleKey('5')} disabled={disabled} />
-          <NumKey label="6" onPress={() => handleKey('6')} disabled={disabled} />
-        </View>
-        <View style={styles.row}>
-          <NumKey label="1" onPress={() => handleKey('1')} disabled={disabled} />
-          <NumKey label="2" onPress={() => handleKey('2')} disabled={disabled} />
-          <NumKey label="3" onPress={() => handleKey('3')} disabled={disabled} />
-        </View>
-        <View style={styles.row}>
-          <NumKey label="0" onPress={() => handleKey('0')} disabled={disabled} flex={2} />
-          <NumKey
-            label="."
-            onPress={() => handleKey('.')}
-            disabled={decimalDisabled}
-          />
+          {digit('0', 2)}
+          <Key label="." accessibilityLabel="Dấu thập phân" onPress={() => handleKey('.')} disabled={decimalDisabled} />
         </View>
       </View>
       <View style={styles.actionsCol}>
-        <NumKey
-          icon={<Ionicons name="backspace-outline" size={32} color={colors.text} />}
+        <Key
+          icon={<Ionicons name="backspace-outline" size={30} color={colors.ink} />}
+          accessibilityLabel="Xoá một số"
           onPress={() => handleKey('BACK')}
           disabled={disabled || value.length === 0}
-          bg={colors.surfaceAlt}
+          bg={colors.orangeSoft}
+          flex={0}
         />
-        <NumKey
+        <Key
           label="C"
+          accessibilityLabel="Xoá hết"
           onPress={() => handleKey('CLEAR')}
           disabled={disabled || value.length === 0}
-          bg={colors.dangerLight}
-          color={colors.danger}
+          bg={colors.coralSoft}
+          color={colors.coral}
+          flex={0}
         />
-        <NumKey
-          icon={<Ionicons name="checkmark-sharp" size={44} color={colors.textInverse} />}
+        <Key
+          icon={<Ionicons name="checkmark-sharp" size={42} color={colors.white} />}
+          accessibilityLabel="Nộp đáp án"
           onPress={() => handleKey('OK')}
           disabled={submitDisabled}
-          bg={colors.success}
-          flexHeight={2}
+          bg={colors.green}
+          edge={colors.greenDark}
+          stroke={false}
+          flex={0}
+          tall
         />
       </View>
     </View>
   );
 }
 
-function NumKey({
+const DEPTH = 4;
+const KEY_H = 56;
+const GAP = 10;
+
+function Key({
   label,
   icon,
   onPress,
   disabled,
-  bg = colors.surface,
-  color = colors.text,
-  fontSize = 28,
+  bg = colors.cream,
+  edge = colors.ink,
+  stroke = true,
+  color = colors.ink,
   flex = 1,
-  flexHeight,
+  tall = false,
+  accessibilityLabel,
 }: {
   label?: string;
   icon?: React.ReactNode;
   onPress: () => void;
   disabled?: boolean;
   bg?: string;
+  edge?: string;
+  stroke?: boolean;
   color?: string;
-  fontSize?: number;
   flex?: number;
-  flexHeight?: number;
+  /** Phím cao gấp đôi (✓). */
+  tall?: boolean;
+  accessibilityLabel?: string;
 }) {
+  const h = tall ? KEY_H * 2 + DEPTH + GAP : KEY_H;
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
-      style={({ pressed }) => [
-        styles.key,
-        {
-          backgroundColor: bg,
-          flex: flexHeight ? flexHeight : flex,
-          opacity: disabled ? 0.4 : pressed ? 0.85 : 1,
-          transform: [{ scale: pressed ? 0.95 : 1 }],
-        },
-      ]}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
+      style={{ flex, height: h + DEPTH, paddingBottom: DEPTH, opacity: disabled ? 0.4 : 1 }}
     >
-      {icon ? icon : <Text style={[styles.keyText, { color, fontSize }]}>{label}</Text>}
+      {({ pressed }) => (
+        <>
+          <View style={[StyleSheet.absoluteFillObject, { top: DEPTH, borderRadius: 18, backgroundColor: edge }]} />
+          <View
+            style={[
+              styles.key,
+              {
+                height: h,
+                backgroundColor: bg,
+                borderWidth: stroke ? OUTLINE : 0,
+                transform: [{ translateY: pressed ? DEPTH : 0 }],
+              },
+            ]}
+          >
+            {icon ? icon : <Text style={[styles.keyText, { color }]}>{label}</Text>}
+          </View>
+        </>
+      )}
     </Pressable>
   );
 }
@@ -141,31 +160,19 @@ function NumKey({
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    gap: spacing.sm,
-    padding: spacing.sm,
+    gap: GAP,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.sm,
   },
-  numbersCol: {
-    flex: 3,
-    gap: spacing.sm,
-  },
-  actionsCol: {
-    flex: 1,
-    gap: spacing.sm,
-  },
-  row: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
+  numbersCol: { flex: 3, gap: GAP },
+  actionsCol: { flex: 1, gap: GAP },
+  row: { flexDirection: 'row', gap: GAP },
   key: {
-    minHeight: 64,
-    borderRadius: radius.md,
+    borderRadius: 18,
+    borderColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2,
   },
-  keyText: { ...typography.h2 },
+  keyText: { fontFamily: fonts.extra, fontSize: 30, lineHeight: 38, paddingTop: 4 },
 });

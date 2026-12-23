@@ -1,16 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Dimensions, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import { Button } from '@/components/Button';
+import { ChunkyButton, Panel, Pill, Screen, TitleText } from '@/components/ui';
 import { LuckyWheel, type WheelHandle, type WheelSegmentData } from '@/components/LuckyWheel';
 import { listWheelSegments } from '@/lib/db/rewards';
 import { addPoints, consumePendingSpin, getProfile } from '@/lib/db/profiles';
 import { useProfileStore } from '@/store/profileStore';
 import { feedbackCorrect, feedbackTap, feedbackWin } from '@/lib/audio';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, fonts, spacing } from '@/theme';
 import type { RootStackParamList } from '@/navigation/types';
 
 type Nav = NativeStackNavigationProp<RootStackParamList, 'Wheel'>;
@@ -27,6 +26,7 @@ export function WheelScreen() {
   const wheelRef = useRef<WheelHandle>(null);
 
   const spinsLeft = profile?.pendingSpins ?? 0;
+  const { width: screenW } = useWindowDimensions();
 
   useEffect(() => {
     (async () => {
@@ -56,88 +56,49 @@ export function WheelScreen() {
     setSpinning(false);
   };
 
-  const screenW = Dimensions.get('window').width;
-  const wheelSize = Math.min(screenW - 64, 360);
+  const wheelSize = Math.min(screenW - 88, 380);
 
   return (
-    <SafeAreaView style={styles.container} edges={['bottom']}>
-      <ScrollView contentContainerStyle={styles.scroll}>
-        <Text style={[typography.h1, styles.title]}>Vòng quay may mắn 🎡</Text>
-        <Text style={[typography.body, { color: colors.textMuted, textAlign: 'center' }]}>
-          Còn lại: <Text style={{ color: colors.primary, fontWeight: '700' }}>{spinsLeft}</Text> lượt quay
+    <Screen title="" back center right={<Pill text={`★ ${profile?.totalPoints ?? 0}`} />} contentStyle={{ gap: 16 }}>
+      <TitleText text="VÒNG QUAY MAY MẮN" size={30} />
+
+      <Panel padding={14} style={{ alignItems: 'center', gap: 6 }}>
+        <Text style={styles.left}>
+          Còn <Text style={{ color: colors.green }}>{spinsLeft}</Text> lượt quay
         </Text>
-
-        <View style={styles.wheelArea}>
-          {segments.length > 0 && (
-            <Pressable
-              onPress={startSpin}
-              disabled={spinning || spinsLeft <= 0}
-              hitSlop={8}
-              style={({ pressed }) => ({
-                opacity: pressed && !spinning && spinsLeft > 0 ? 0.85 : 1,
-                transform: [{ scale: pressed && !spinning && spinsLeft > 0 ? 0.98 : 1 }],
-              })}
-            >
-              <LuckyWheel ref={wheelRef} segments={segments} size={wheelSize} onResult={handleResult} />
-            </Pressable>
-          )}
-        </View>
-
-        <Text style={styles.hint}>
-          {spinning
-            ? 'Đang quay...'
-            : spinsLeft > 0
-            ? '👆 Bấm vào vòng quay để quay'
-            : 'Hết lượt quay'}
-        </Text>
-
-        {lastWin !== null && (
-          <View style={styles.winBox}>
-            <Text style={typography.h2}>🎉 Bạn nhận được</Text>
-            <Text style={styles.winPoints}>+{lastWin} điểm</Text>
-          </View>
+        {segments.length > 0 && (
+          <Pressable
+            onPress={startSpin}
+            disabled={spinning || spinsLeft <= 0}
+            accessibilityRole="button"
+            accessibilityLabel="Bấm để quay"
+          >
+            <LuckyWheel ref={wheelRef} segments={segments} size={wheelSize} onResult={handleResult} />
+          </Pressable>
         )}
+        <Text style={styles.hint}>
+          {spinning ? 'Đang quay...' : spinsLeft > 0 ? 'Bấm vào vòng quay để quay' : 'Hết lượt quay rồi. Làm bài đạt sao để có thêm nhé!'}
+        </Text>
+      </Panel>
 
-        <View style={styles.actions}>
-          <Button
-            title="🎁 Đổi quà"
-            onPress={() => nav.navigate('Rewards')}
-            variant="secondary"
-            size="md"
-            fullWidth
-          />
-          <Button
-            title="Về trang chủ"
-            onPress={() => nav.popToTop()}
-            variant="ghost"
-            size="md"
-            fullWidth
-          />
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+      {lastWin !== null && (
+        <Panel fill={colors.greenSoft} style={{ alignItems: 'center' }}>
+          <Text style={styles.left}>Nhận được</Text>
+          <Text style={styles.winPoints}>+{lastWin} điểm</Text>
+        </Panel>
+      )}
+
+      {spinsLeft > 0 && !spinning ? (
+        <ChunkyButton variant="accent" size="lg" title="Quay!" silent onPress={startSpin} />
+      ) : null}
+      <ChunkyButton variant="plain" title="Đổi quà" onPress={() => nav.navigate('Rewards')} />
+      <ChunkyButton variant="plain" title="Về trang chủ" onPress={() => nav.navigate('Home')} />
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.bg },
-  scroll: { padding: spacing.lg, alignItems: 'stretch' },
-  title: { textAlign: 'center', marginBottom: spacing.xs },
-  wheelArea: { alignItems: 'center', marginTop: spacing.lg, marginBottom: spacing.sm },
-  hint: {
-    ...typography.h3,
-    color: colors.primary,
-    textAlign: 'center',
-    marginBottom: spacing.lg,
-  },
-  winBox: {
-    alignItems: 'center',
-    backgroundColor: colors.successLight,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    marginBottom: spacing.md,
-    gap: spacing.sm,
-  },
-  winPoints: { ...typography.display, color: colors.success },
-  actions: { gap: spacing.md, marginTop: spacing.md },
+  left: { fontFamily: fonts.extra, fontSize: 19, lineHeight: 25, color: colors.ink, textAlign: 'center' },
+  hint: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 22, color: colors.inkSoft, textAlign: 'center', paddingHorizontal: spacing.sm },
+  winPoints: { fontFamily: fonts.extra, fontSize: 46, lineHeight: 56, color: colors.green },
 });

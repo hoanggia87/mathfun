@@ -11,10 +11,10 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 
 import { Button } from '@/components/Button';
+import { CircleButton, Panel, Screen } from '@/components/ui';
 import {
   createReward,
   deleteReward,
@@ -22,7 +22,7 @@ import {
   updateReward,
   type Reward,
 } from '@/lib/db/rewards';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, fonts, OUTLINE, radius, spacing, typography } from '@/theme';
 
 const EMOJI_CHOICES = ['🎁', '📺', '🎮', '🍦', '🍫', '🍔', '🎡', '🎬', '🚲', '⚽', '📱', '💝'];
 
@@ -88,35 +88,31 @@ export function ParentRewardsEditScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['bottom']}>
-      <ScrollView contentContainerStyle={styles.list}>
+    <Screen
+      title="Danh sách quà"
+      footer={<Button title="+ Thêm quà mới" onPress={openCreate} size="lg" fullWidth />}
+      contentStyle={{ gap: 12 }}
+    >
         {rewards.map((r) => (
-          <View key={r.id} style={styles.row}>
-            <Text style={styles.emoji}>{r.emoji}</Text>
-            <View style={{ flex: 1 }}>
-              <Text style={typography.h3}>{r.name}</Text>
-              <Text style={[typography.caption, { color: colors.primary }]}>⭐ {r.cost} điểm</Text>
+          <Panel key={r.id} style={styles.row}>
+            <View style={styles.emojiBox}>
+              <Text style={styles.emoji}>{r.emoji}</Text>
             </View>
-            <Pressable onPress={() => openEdit(r)} style={styles.iconBtn}>
-              <Text style={{ fontSize: 22 }}>✏️</Text>
-            </Pressable>
-            <Pressable onPress={() => handleDelete(r)} style={styles.iconBtn}>
-              <Text style={{ fontSize: 22 }}>🗑️</Text>
-            </Pressable>
-          </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.name}>{r.name}</Text>
+              <Text style={styles.cost}>★ {r.cost} điểm</Text>
+            </View>
+            <CircleButton icon="pencil" label={`Sửa ${r.name}`} onPress={() => openEdit(r)} size={40} />
+            <CircleButton icon="trash" label={`Xoá ${r.name}`} onPress={() => handleDelete(r)} size={40} color={colors.coralSoft} iconColor={colors.coral} />
+          </Panel>
         ))}
-      </ScrollView>
-
-      <View style={styles.footer}>
-        <Button title="+ Thêm quà mới" onPress={openCreate} size="lg" fullWidth />
-      </View>
 
       <Modal visible={showModal} animationType="slide" transparent onRequestClose={() => setShowModal(false)}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalWrap}>
           <View style={styles.modal}>
-            <Text style={typography.h2}>{editing ? 'Sửa quà' : 'Thêm quà mới'}</Text>
+            <Text style={styles.modalTitle}>{editing ? 'Sửa quà' : 'Thêm quà mới'}</Text>
 
-            <Text style={[typography.body, { marginTop: spacing.md }]}>Biểu tượng</Text>
+            <Text style={styles.label}>Biểu tượng</Text>
             <View style={styles.emojiRow}>
               {EMOJI_CHOICES.map((e) => (
                 <Pressable
@@ -129,21 +125,23 @@ export function ParentRewardsEditScreen() {
               ))}
             </View>
 
-            <Text style={[typography.body, { marginTop: spacing.md }]}>Tên quà</Text>
+            <Text style={styles.label}>Tên quà</Text>
             <TextInput
               value={name}
               onChangeText={setName}
               placeholder="VD: Xem TV 30 phút"
+              placeholderTextColor={colors.inkSoft}
               style={styles.input}
               maxLength={40}
             />
 
-            <Text style={[typography.body, { marginTop: spacing.md }]}>Điểm cần đổi</Text>
+            <Text style={styles.label}>Điểm cần đổi</Text>
             <TextInput
               value={cost}
               onChangeText={setCost}
               keyboardType="number-pad"
               placeholder="VD: 100"
+              placeholderTextColor={colors.inkSoft}
               style={styles.input}
               maxLength={6}
             />
@@ -155,50 +153,56 @@ export function ParentRewardsEditScreen() {
           </View>
         </KeyboardAvoidingView>
       </Modal>
-    </SafeAreaView>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.bg },
-  list: { padding: spacing.md, gap: spacing.md },
-  row: {
-    flexDirection: 'row',
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12 },
+  emojiBox: {
+    width: 54,
+    height: 54,
+    borderRadius: 16,
+    backgroundColor: colors.white,
     alignItems: 'center',
-    backgroundColor: colors.surface,
-    padding: spacing.md,
-    borderRadius: radius.lg,
-    gap: spacing.md,
+    justifyContent: 'center',
   },
-  emoji: { fontSize: 36 },
-  iconBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  footer: { padding: spacing.md, borderTopWidth: 1, borderTopColor: colors.border },
-  modalWrap: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
+  emoji: { fontSize: 30, lineHeight: 38 },
+  name: { fontFamily: fonts.extra, fontSize: 18, lineHeight: 23, color: colors.ink },
+  cost: { fontFamily: fonts.bold, fontSize: 14, lineHeight: 19, color: colors.orangeDark },
+  label: { fontFamily: fonts.extra, fontSize: 17, lineHeight: 22, color: colors.ink, marginTop: spacing.md },
+  modalWrap: { flex: 1, backgroundColor: 'rgba(38,43,40,0.55)', justifyContent: 'flex-end' },
   modal: {
-    backgroundColor: colors.bg,
+    backgroundColor: colors.cream,
     padding: spacing.lg,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
+    borderWidth: OUTLINE,
+    borderBottomWidth: 0,
+    borderColor: colors.ink,
   },
+  modalTitle: { fontFamily: fonts.extra, fontSize: 26, lineHeight: 32, color: colors.ink },
   emojiRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.sm },
   emojiBtn: {
-    width: 56,
-    height: 56,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
+    width: 54,
+    height: 54,
+    borderRadius: 16,
+    backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: 'transparent',
+    borderColor: 'rgba(38,43,40,0.15)',
   },
-  emojiBtnOn: { borderColor: colors.primary, backgroundColor: colors.surfaceAlt },
+  emojiBtnOn: { borderColor: colors.green, borderWidth: 3, backgroundColor: colors.greenSoft },
   input: {
     ...typography.body,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.white,
     borderRadius: radius.md,
-    padding: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 12,
     borderWidth: 2,
-    borderColor: colors.border,
+    borderColor: colors.ink,
+    color: colors.ink,
     marginTop: spacing.xs,
   },
 });

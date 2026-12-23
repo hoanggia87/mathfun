@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, BackHandler, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -12,8 +12,18 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { NumberPad } from '@/components/NumberPad';
-import { Button } from '@/components/Button';
 import { FeedbackOverlay } from '@/components/FeedbackOverlay';
+import { QuestionPrompt, type SlotState } from '@/components/QuestionPrompt';
+import {
+  ChunkyButton,
+  CircleButton,
+  CONTENT_MAX_WIDTH,
+  Panel,
+  Pill,
+  PlayfulBackground,
+  ProgressBar,
+} from '@/components/ui';
+import { getTopic } from '@/lib/questions/curriculum';
 import { generateQuestions, checkAnswer } from '@/lib/questions/mixer';
 import type { Question } from '@/lib/questions/types';
 import { saveSession } from '@/lib/db/sessions';
@@ -21,7 +31,7 @@ import { addPendingSpins } from '@/lib/db/profiles';
 import { useProfileStore } from '@/store/profileStore';
 import { useSessionStore } from '@/store/sessionStore';
 import { feedbackCorrect, feedbackTap, feedbackWrong } from '@/lib/audio';
-import { colors, fonts, radius, spacing, typography } from '@/theme';
+import { colors, fonts, spacing } from '@/theme';
 import type { RootStackParamList } from '@/navigation/types';
 
 type Nav = NativeStackNavigationProp<RootStackParamList, 'Practice'>;
@@ -51,6 +61,7 @@ export function PracticeScreen() {
   const profile = useProfileStore((s) => s.current);
   const updateCurrent = useProfileStore((s) => s.updateCurrent);
   const setLastResult = useSessionStore((s) => s.setLastResult);
+  const presetQuestions = useSessionStore((s) => s.questions);
 
   const [queue, setQueue] = useState<Question[]>([]);
   const [skipQueue, setSkipQueue] = useState<Question[]>([]);
@@ -72,6 +83,17 @@ export function PracticeScreen() {
   const cardScale = useSharedValue(1);
 
   useEffect(() => {
+    if (params.preset && presetQuestions.length > 0) {
+      // Bộ câu hỏi dựng sẵn (chế độ demo chụp ảnh)
+      setQueue(presetQuestions);
+      if (params.preset.input) setInput(params.preset.input);
+      if (params.preset.wrong) {
+        setFeedback('wrong');
+        setWrongOnCurrent(1);
+      }
+      startTimeRef.current = Date.now();
+      return;
+    }
     const qs = generateQuestions({
       grade: params.grade,
       semester: params.semester,
@@ -206,252 +228,171 @@ export function PracticeScreen() {
 
   if (!current) {
     return (
-      <SafeAreaView style={styles.container}>
+      <View style={styles.root}>
+        <PlayfulBackground />
         <View style={styles.center}>
-          <Text style={typography.body}>Đang tạo câu hỏi...</Text>
+          <Panel>
+            <Text style={styles.feedback}>Đang tạo câu hỏi...</Text>
+          </Panel>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
+  const slotState: SlotState = feedback === 'idle' ? 'idle' : feedback;
+  const topicLabel = getTopic(current.topic)?.label ?? `Toán lớp ${params.grade}`;
+  const isChoice = current.type === 'multiple-choice' && !!current.choices;
+  const feedbackText =
+    feedback === 'correct'
+      ? PRAISES[idx % PRAISES.length]
+      : feedback === 'wrong'
+      ? 'Chưa đúng, thử lại nhé!'
+      : isChoice
+      ? 'Chọn đáp án đúng nhé!'
+      : input
+      ? 'Bấm ✓ để nộp bài'
+      : 'Bấm số để trả lời';
+  const feedbackColor =
+    feedback === 'correct' ? colors.green : feedback === 'wrong' ? colors.coral : colors.inkSoft;
+
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-      <View style={styles.topBar}>
-        <Pressable onPress={confirmExit} style={styles.exitBtn} hitSlop={8}>
-          <Text style={styles.exitBtnText}>✕</Text>
-        </Pressable>
-
-        <View style={styles.progressWrap}>
-          <View style={styles.progressTrack}>
-            <View
-              style={[
-                styles.progressFill,
-                { width: `${Math.min(100, ((idx + 1) / queue.length) * 100)}%` },
-              ]}
+    <View style={styles.root}>
+      <PlayfulBackground />
+      <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
+        <View style={styles.column}>
+          <View style={styles.topBar}>
+            <CircleButton icon="close" label="Thoát bài làm" onPress={confirmExit} />
+            <View style={{ flex: 1 }} />
+            <Pill text={`Đúng ${firstTryCorrect}`} />
+            <Pill
+              text={`Liên tiếp ${streak}`}
+              color={streak >= 3 ? colors.orange : colors.cream}
+              textColor={streak >= 3 ? colors.white : colors.ink}
             />
-            <View style={styles.progressLabelWrap} pointerEvents="none">
-              <Text style={styles.progressLabel}>
-                {phase === 'review' ? '🔁 ' : ''}
-                {idx + 1} / {queue.length}
-              </Text>
-            </View>
           </View>
-        </View>
 
-        {streak >= 3 ? (
-          <View style={styles.streakPill}>
-            <Text style={styles.streakText}>🔥 {streak}</Text>
-          </View>
-        ) : (
-          <View style={styles.streakPlaceholder} />
-        )}
-      </View>
+          <Animated.View style={[styles.cardWrap, cardAnim]}>
+            <Panel padding={0} style={styles.card}>
+              <View style={styles.cardHead}>
+                <Text style={styles.topic} numberOfLines={1}>
+                  {phase === 'review' ? 'Làm lại câu để dành' : topicLabel}
+                </Text>
+                <ProgressBar value={(idx + 1) / queue.length} style={{ width: 90 }} />
+                <Text style={styles.count}>
+                  {idx + 1}/{queue.length}
+                </Text>
+              </View>
+              <ScrollView
+                contentContainerStyle={styles.cardBody}
+                showsVerticalScrollIndicator={false}
+              >
+                <QuestionPrompt question={current} slotText={input} slotState={slotState} />
+                {current.unit && (
+                  <Text style={styles.unitHint}>Chỉ điền số (đơn vị: {current.unit})</Text>
+                )}
+                <Text style={[styles.feedback, { color: feedbackColor }]}>{feedbackText}</Text>
+                {wrongOnCurrent >= 3 && phase === 'main' && (
+                  <View style={{ alignItems: 'center', gap: spacing.sm }}>
+                    <Text style={styles.unitHint}>Câu này khó quá nhỉ, để dành làm cuối nhé!</Text>
+                    <ChunkyButton
+                      variant="plain"
+                      size="sm"
+                      capsule
+                      title="Để dành câu này"
+                      onPress={handleSkip}
+                    />
+                  </View>
+                )}
+              </ScrollView>
+            </Panel>
+          </Animated.View>
 
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        <Animated.View style={[styles.card, cardAnim]}>
-          {current.type === 'word-problem' ? (
-            <Text style={styles.promptWord}>{current.prompt}</Text>
+          {isChoice ? (
+            (() => {
+              const longChoice = current.choices!.some((c) => c.length > 4);
+              return (
+                <View style={styles.choicesBar}>
+                  {current.choices!.map((c) => (
+                    <ChunkyButton
+                      key={c}
+                      variant="option"
+                      capsule
+                      size="lg"
+                      silent
+                      depth={5}
+                      onPress={() => {
+                        feedbackTap();
+                        setInput(c);
+                        handleSubmitInput(c);
+                      }}
+                      disabled={feedback !== 'idle'}
+                      title={c}
+                      textStyle={{ fontSize: longChoice ? 22 : 30, lineHeight: longChoice ? 28 : 38 }}
+                      style={styles.choice}
+                    />
+                  ))}
+                </View>
+              );
+            })()
           ) : (
-            <Text
-              style={styles.promptExpr}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.5}
-            >
-              {current.prompt}
-            </Text>
+            <NumberPad
+              value={input}
+              onChange={setInput}
+              onSubmit={() => handleSubmitInput()}
+              disabled={feedback !== 'idle'}
+              allowDecimal
+              allowSign={false}
+            />
           )}
-          {current.unit && <Text style={styles.unitHint}>(điền số, đơn vị: {current.unit})</Text>}
+        </View>
+      </SafeAreaView>
 
-          {current.type !== 'multiple-choice' && (
-            <View style={styles.inputBox}>
-              <Text style={styles.inputText}>{input || ' '}</Text>
-              {feedback === 'correct' && <Text style={styles.bigEmoji}>✅</Text>}
-              {feedback === 'wrong' && <Text style={styles.bigEmoji}>❌</Text>}
-            </View>
-          )}
-        </Animated.View>
-
-        {wrongOnCurrent >= 3 && phase === 'main' && (
-          <View style={styles.skipWrap}>
-            <Text style={[typography.body, { color: colors.textMuted, textAlign: 'center', marginBottom: spacing.sm }]}>
-              Câu này khó quá nhỉ, để dành làm cuối nhé!
-            </Text>
-            <Button title="Bỏ qua câu này" onPress={handleSkip} variant="ghost" size="md" />
-          </View>
-        )}
-      </ScrollView>
-
-      {current.type === 'multiple-choice' && current.choices ? (
-        (() => {
-          const longChoice = current.choices.some((c) => c.length > 2);
-          return (
-            <View style={styles.choicesBar}>
-              {current.choices.map((c) => (
-                <Pressable
-                  key={c}
-                  onPress={() => {
-                    feedbackTap();
-                    setInput(c);
-                    handleSubmitInput(c);
-                  }}
-                  disabled={feedback !== 'idle'}
-                  style={({ pressed }) => [
-                    styles.choice,
-                    longChoice && styles.choiceWide,
-                    { opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] },
-                  ]}
-                >
-                  <Text style={styles.choiceText} numberOfLines={1} adjustsFontSizeToFit>
-                    {c}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-          );
-        })()
-      ) : (
-        <NumberPad
-          value={input}
-          onChange={setInput}
-          onSubmit={() => handleSubmitInput()}
-          disabled={feedback !== 'idle'}
-          allowDecimal
-          allowSign={false}
-        />
-      )}
-
-      <FeedbackOverlay
-        key={`${idx}-${feedback}-${wrongOnCurrent}`}
-        type={feedback}
-        streak={streak}
-      />
-    </SafeAreaView>
+      <FeedbackOverlay key={`${idx}-${feedback}-${wrongOnCurrent}`} type={feedback} streak={streak} />
+    </View>
   );
 }
 
+const PRAISES = ['Giỏi quá!', 'Tuyệt vời!', 'Đúng rồi!', 'Xuất sắc!', 'Chính xác!', 'Hay lắm!'];
+
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.bg },
+  root: { flex: 1, backgroundColor: colors.sun },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  column: { flex: 1, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.sm,
     gap: spacing.sm,
   },
-  exitBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2,
-  },
-  exitBtnText: { fontSize: 20, fontFamily: fonts.bold, color: colors.text },
-  progressWrap: { flex: 1 },
-  progressTrack: {
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: colors.surface,
-    overflow: 'hidden',
-    position: 'relative',
-  },
-  progressFill: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    bottom: 0,
-    backgroundColor: colors.primary,
-    borderRadius: 14,
-  },
-  progressLabelWrap: {
-    ...StyleSheet.absoluteFillObject,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  progressLabel: { fontSize: 16, fontFamily: fonts.bold, color: colors.text },
-  streakPill: {
-    minWidth: 60,
-    paddingHorizontal: spacing.sm,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: colors.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  streakText: { fontSize: 16, fontFamily: fonts.bold, color: colors.textInverse },
-  streakPlaceholder: { width: 60 },
-  scroll: { padding: spacing.md, gap: spacing.lg, flexGrow: 1, justifyContent: 'center' },
-  card: {
-    padding: spacing.xl,
-    minHeight: 220,
-    justifyContent: 'center',
-    gap: spacing.md,
-  },
-  promptExpr: {
-    fontSize: 80,
-    fontFamily: fonts.extra,
-    color: colors.text,
-    textAlign: 'center',
-    letterSpacing: 1,
-  },
-  promptWord: {
-    ...typography.question,
-    color: colors.text,
-    textAlign: 'center',
-    lineHeight: 42,
-  },
-  unitHint: { ...typography.caption, color: colors.textMuted, textAlign: 'center' },
-  inputBox: {
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: radius.md,
-    paddingVertical: spacing.lg,
-    paddingHorizontal: spacing.md,
-    minHeight: 80,
+  cardWrap: { flex: 1, paddingHorizontal: spacing.md, paddingBottom: spacing.sm },
+  card: { flex: 1, overflow: 'hidden' },
+  cardHead: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
+    gap: 10,
+    paddingHorizontal: spacing.md,
+    paddingTop: 14,
   },
-  inputText: { fontSize: 64, fontFamily: fonts.extra, color: colors.primary, minHeight: 70 },
-  bigEmoji: { fontSize: 48 },
+  topic: { flex: 1, fontFamily: fonts.extra, fontSize: 15, lineHeight: 20, color: colors.ink },
+  count: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 20, color: colors.inkSoft, fontVariant: ['tabular-nums'] },
+  cardBody: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.lg,
+    gap: spacing.md,
+  },
+  unitHint: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 20, color: colors.inkSoft, textAlign: 'center' },
+  feedback: { fontFamily: fonts.extra, fontSize: 18, lineHeight: 24, textAlign: 'center', color: colors.inkSoft },
   choicesBar: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.md,
-    justifyContent: 'center',
-    padding: spacing.md,
-    paddingBottom: spacing.lg,
-  },
-  choice: {
-    backgroundColor: colors.secondary,
-    flexGrow: 1,
-    flexBasis: 80,
-    maxWidth: 200,
-    minHeight: 72,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
-    borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOpacity: 0.12,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 3,
-  },
-  choiceWide: {
-    flexBasis: '45%',
-    flexGrow: 0,
-    maxWidth: undefined,
+    gap: 12,
     paddingHorizontal: spacing.md,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.sm,
   },
-  choiceText: { ...typography.h2, color: colors.textInverse, fontSize: 28 },
-  skipWrap: { paddingHorizontal: spacing.md },
+  choice: { flexBasis: '46%', flexGrow: 1 },
 });

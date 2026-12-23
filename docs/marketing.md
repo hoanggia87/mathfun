@@ -103,6 +103,18 @@ Tải ngay để bắt đầu hành trình chinh phục toán học! 🚀
 
 ## 🆕 What's New (cho mỗi bản update)
 
+### Version 1.1.0 — giao diện mới
+```
+• Giao diện mới hoàn toàn: màu ấm, chữ to, thẻ viền đậm, nút bấm lớn dễ chạm.
+• Màn làm bài mới: đề bài chữ to, ô đáp án nằm ngay trong phép tính, đáp án trắc nghiệm là các nút lớn.
+• Thấy ngay số câu đúng và số câu đúng liên tiếp khi đang làm bài.
+• Trang chủ, kết quả, vòng quay may mắn, đổi quà và khu phụ huynh đều được làm mới.
+• Lịch sử bài làm hiện tên dạng bài và tỉ lệ đúng rõ ràng hơn.
+• Hiển thị gọn đẹp hơn trên iPad, sửa lỗi nhỏ.
+
+Chúc các bạn học vui!
+```
+
 ### Version 1.0.0 (lần đầu phát hành)
 ```
 🎉 Chào mừng đến với Vui Học Toán!
@@ -118,28 +130,16 @@ Phiên bản đầu tiên với:
 
 ---
 
-## 📸 Screenshots cần chuẩn bị
+## 📸 Screenshots
 
-App Store yêu cầu screenshots cho ít nhất 1 size; Apple recommend nên có cho cả iPad và iPhone:
+Chụp tự động: `sh scripts/store-screenshots.sh` → `store/screenshots/iphone-69` (1320×2868, nộp dạng APP_IPHONE_67)
+và `store/screenshots/ipad-13` (2064×2752), đồng thời xuất ảnh nhỏ cho trang web vào `docs/img/`.
 
-### Bắt buộc:
-- **iPhone 6.5"/6.7"** (iPhone 14 Pro Max / 15 Pro Max): 1290×2796 hoặc 1284×2778, **3-10 screenshots**
-- **iPad Pro 12.9" 6th gen** (hoặc 13"): 2048×2732, **3-10 screenshots**
+Script build bản Release cho simulator với `EXPO_PUBLIC_DEMO=1`, rồi mở app bằng `-demoScreen <màn>`
+(dữ liệu mẫu: 3 hồ sơ, lịch sử bài làm). Các màn: `home`, `practice`, `choice`, `word`, `wrong`, `topics`,
+`semester`, `result`, `wheel`, `rewards`, `parent`, `history` (xem `src/lib/demo.ts`).
 
-### Đề xuất 6 screenshots theo flow:
-1. Màn chọn hồ sơ (Profiles) — caption: "Hồ sơ riêng cho từng học sinh"
-2. Dashboard (Home) — caption: "Học sinh biết mình học lớp mấy"
-3. Màn chọn dạng bài (TopicSelect) — caption: "50+ dạng bài bám SGK"
-4. Màn làm bài (Practice với câu phép tính to) — caption: "Bàn phím to, dễ bấm"
-5. Vòng quay may mắn (Wheel) — caption: "Học giỏi → quay vòng nhận điểm"
-6. Đổi quà (Rewards) — caption: "Đổi điểm lấy quà thật do bố mẹ tặng"
-
-### Cách chụp:
-1. Mở iPad simulator (đã có iPad Pro 11" M4)
-2. Chỉnh device frame: Hardware → Device → iPad Pro 12.9"
-3. Vào từng màn → Cmd+S để chụp screenshot
-4. File lưu vào Desktop, tên `Simulator Screenshot - ...png`
-5. Có thể dùng tool như `fastlane snapshot` để tự động hóa, hoặc chụp tay
+Lưu ý Guideline 2.3.8: không dùng chữ "bé" trong ảnh, phụ đề, mô tả.
 
 ---
 

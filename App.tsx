@@ -2,7 +2,7 @@ import 'react-native-get-random-values';
 import 'react-native-gesture-handler';
 import React, { useEffect, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -17,6 +17,7 @@ import {
 
 import { getDb } from '@/lib/db/database';
 import { preloadAudio } from '@/lib/audio';
+import { runDemo } from '@/lib/demo';
 import { colors } from '@/theme';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import type { RootStackParamList } from '@/navigation/types';
@@ -40,6 +41,7 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function App() {
   const [ready, setReady] = useState(false);
+  const navRef = useNavigationContainerRef<RootStackParamList>();
   const [fontsLoaded] = useFonts({
     Baloo2_400Regular,
     Baloo2_500Medium,
@@ -68,40 +70,30 @@ export default function App() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <NavigationContainer>
+        <NavigationContainer ref={navRef} onReady={() => void runDemo(navRef)}>
           <StatusBar style="dark" />
           <Stack.Navigator
             initialRouteName="Profiles"
             screenOptions={{
-              headerStyle: { backgroundColor: colors.bg },
-              headerTitleStyle: { color: colors.text, fontWeight: '700' },
-              headerTintColor: colors.primary,
+              headerShown: false,
               contentStyle: { backgroundColor: colors.bg },
             }}
           >
-            <Stack.Screen name="Profiles" component={ProfilesScreen} options={{ headerShown: false }} />
-            <Stack.Screen name="Home" component={HomeScreen} options={{ title: 'Toán Vui' }} />
-            <Stack.Screen name="Semester" component={SemesterScreen} options={{ title: 'Học kỳ' }} />
-            <Stack.Screen name="TopicSelect" component={TopicSelectScreen} options={{ title: 'Chọn dạng bài' }} />
-            <Stack.Screen
-              name="Practice"
-              component={PracticeScreen}
-              options={{ title: 'Làm bài', headerShown: false }}
-            />
-            <Stack.Screen
-              name="Result"
-              component={ResultScreen}
-              options={{ title: 'Kết quả', headerBackVisible: false, gestureEnabled: false }}
-            />
-            <Stack.Screen name="Wheel" component={WheelScreen} options={{ title: 'Vòng quay' }} />
-            <Stack.Screen name="Rewards" component={RewardsScreen} options={{ title: 'Đổi quà' }} />
-            <Stack.Screen name="ParentGate" component={ParentGateScreen} options={{ title: 'Phụ huynh' }} />
-            <Stack.Screen name="ParentSettings" component={ParentSettingsScreen} options={{ title: 'Cài đặt' }} />
-            <Stack.Screen name="ParentProfilesEdit" component={ParentProfilesEditScreen} options={{ title: 'Quản lý hồ sơ học sinh' }} />
-            <Stack.Screen name="ParentRewardsEdit" component={ParentRewardsEditScreen} options={{ title: 'Quản lý quà' }} />
-            <Stack.Screen name="ParentHistory" component={ParentHistoryScreen} options={{ title: 'Lịch sử' }} />
-            <Stack.Screen name="ParentWheelConfig" component={ParentWheelConfigScreen} options={{ title: 'Vòng quay' }} />
-            <Stack.Screen name="ParentPin" component={ParentPinScreen} options={{ title: 'Đổi PIN' }} />
+            <Stack.Screen name="Profiles" component={ProfilesScreen} />
+            <Stack.Screen name="Home" component={HomeScreen} />
+            <Stack.Screen name="Semester" component={SemesterScreen} />
+            <Stack.Screen name="TopicSelect" component={TopicSelectScreen} />
+            <Stack.Screen name="Practice" component={PracticeScreen} options={{ gestureEnabled: false }} />
+            <Stack.Screen name="Result" component={ResultScreen} options={{ gestureEnabled: false }} />
+            <Stack.Screen name="Wheel" component={WheelScreen} />
+            <Stack.Screen name="Rewards" component={RewardsScreen} />
+            <Stack.Screen name="ParentGate" component={ParentGateScreen} />
+            <Stack.Screen name="ParentSettings" component={ParentSettingsScreen} />
+            <Stack.Screen name="ParentProfilesEdit" component={ParentProfilesEditScreen} />
+            <Stack.Screen name="ParentRewardsEdit" component={ParentRewardsEditScreen} />
+            <Stack.Screen name="ParentHistory" component={ParentHistoryScreen} />
+            <Stack.Screen name="ParentWheelConfig" component={ParentWheelConfigScreen} />
+            <Stack.Screen name="ParentPin" component={ParentPinScreen} />
           </Stack.Navigator>
         </NavigationContainer>
       </SafeAreaProvider>

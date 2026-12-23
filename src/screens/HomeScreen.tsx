@@ -1,13 +1,12 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { Avatar } from '@/components/Avatar';
-import { Button } from '@/components/Button';
+import { ChunkyButton, Panel, Pill, Screen, TitleText } from '@/components/ui';
 import { useProfileStore } from '@/store/profileStore';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, fonts, spacing } from '@/theme';
 import type { RootStackParamList } from '@/navigation/types';
 
 type Nav = NativeStackNavigationProp<RootStackParamList, 'Home'>;
@@ -18,86 +17,76 @@ export function HomeScreen() {
 
   if (!profile) {
     return (
-      <SafeAreaView style={styles.container}>
-        <View style={styles.center}>
-          <Text style={typography.body}>Chưa chọn hồ sơ.</Text>
-          <Button title="Chọn hồ sơ" onPress={() => nav.popToTop()} style={{ marginTop: spacing.md }} />
-        </View>
-      </SafeAreaView>
+      <Screen title="" back>
+        <Panel style={{ alignItems: 'center', gap: spacing.md, marginTop: spacing.xl }}>
+          <Text style={styles.muted}>Chưa chọn hồ sơ.</Text>
+          <ChunkyButton title="Chọn hồ sơ" onPress={() => nav.popToTop()} />
+        </Panel>
+      </Screen>
     );
   }
 
+  const spins = profile.pendingSpins;
+
   return (
-    <SafeAreaView style={styles.container} edges={['bottom']}>
-      <ScrollView contentContainerStyle={styles.scroll}>
-        <View style={styles.heroCard}>
-          <Avatar uri={profile.avatarUri} name={profile.name} size={120} />
-          <Text style={[typography.h1, { marginTop: spacing.md }]}>{profile.name}</Text>
-          <View style={styles.badgeRow}>
-            <View style={[styles.badge, { backgroundColor: colors.primary }]}>
-              <Text style={styles.badgeText}>Lớp {profile.grade}</Text>
-            </View>
-            <View style={[styles.badge, { backgroundColor: colors.surfaceAlt }]}>
-              <Text style={[styles.badgeText, { color: colors.text }]}>⭐ {profile.totalPoints} điểm</Text>
-            </View>
-            {profile.pendingSpins > 0 && (
-              <View style={[styles.badge, { backgroundColor: colors.accent }]}>
-                <Text style={styles.badgeText}>🎡 {profile.pendingSpins} lượt</Text>
-              </View>
-            )}
+    <Screen
+      title=""
+      back
+      center
+      onBack={() => nav.popToTop()}
+      right={<Pill text={`★ ${profile.totalPoints} điểm`} />}
+      contentStyle={{ gap: 18 }}
+    >
+      <View style={{ gap: 2 }}>
+        <TitleText text={`CHÀO ${profile.name.toUpperCase()}!`} size={38} />
+        <TitleText text="HÔM NAY ÔN TOÁN NHÉ" size={20} color={colors.ink} />
+      </View>
+
+      <Panel padding={18} style={styles.hero}>
+        <Avatar uri={profile.avatarUri} name={profile.name} size={92} />
+        <View style={{ flex: 1, gap: 8 }}>
+          <Text style={styles.name} numberOfLines={1}>
+            {profile.name}
+          </Text>
+          <View style={styles.pills}>
+            <Pill text={`Lớp ${profile.grade}`} color={colors.green} textColor={colors.white} />
+            <Pill text={`★ ${profile.totalPoints}`} />
+            {spins > 0 && <Pill text={`${spins} lượt quay`} color={colors.orange} textColor={colors.white} />}
           </View>
         </View>
+      </Panel>
 
-        <View style={styles.actions}>
-          <Button
-            title="▶  Bắt đầu làm bài"
-            onPress={() => nav.navigate('Semester', { grade: profile.grade })}
-            size="lg"
-            fullWidth
-          />
-          {profile.pendingSpins > 0 && (
-            <Button
-              title={`🎡  Vòng quay (${profile.pendingSpins})`}
-              onPress={() => nav.navigate('Wheel')}
-              size="md"
-              fullWidth
-            />
-          )}
-          <Button
-            title="🎁  Đổi quà"
-            onPress={() => nav.navigate('Rewards')}
-            variant="secondary"
-            size="md"
-            fullWidth
-          />
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+      <ChunkyButton
+        variant="primary"
+        size="lg"
+        align="left"
+        title="Làm bài"
+        subtitle={`Toán lớp ${profile.grade}: chọn học kỳ và dạng bài`}
+        onPress={() => nav.navigate('Semester', { grade: profile.grade })}
+      />
+      <ChunkyButton
+        variant="accent"
+        size="lg"
+        align="left"
+        title="Vòng quay may mắn"
+        subtitle={spins > 0 ? `Đang có ${spins} lượt quay` : 'Làm bài đạt sao để có lượt quay'}
+        onPress={() => nav.navigate('Wheel')}
+      />
+      <ChunkyButton
+        variant="plain"
+        size="lg"
+        align="left"
+        title="Đổi quà"
+        subtitle="Dùng điểm đổi quà phụ huynh đặt"
+        onPress={() => nav.navigate('Rewards')}
+      />
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.bg },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
-  scroll: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    padding: spacing.lg,
-    gap: spacing.xl,
-  },
-  heroCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    padding: spacing.xl,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 4,
-  },
-  badgeRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md, flexWrap: 'wrap', justifyContent: 'center' },
-  badge: { paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radius.pill },
-  badgeText: { ...typography.body, color: colors.textInverse, fontWeight: '700' },
-  actions: { gap: spacing.md },
+  muted: { fontFamily: fonts.semibold, fontSize: 17, color: colors.inkSoft },
+  hero: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  name: { fontFamily: fonts.extra, fontSize: 28, lineHeight: 34, color: colors.ink },
+  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
 });

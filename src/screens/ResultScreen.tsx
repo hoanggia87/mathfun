@@ -1,14 +1,13 @@
 import React, { useCallback } from 'react';
-import { BackHandler, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { BackHandler, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import { Button } from '@/components/Button';
 import { Stars } from '@/components/Stars';
+import { ChunkyButton, Panel, Screen, TitleText } from '@/components/ui';
 import { feedbackResult } from '@/lib/audio';
 import { useSessionStore } from '@/store/sessionStore';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, fonts, spacing } from '@/theme';
 import type { RootStackParamList } from '@/navigation/types';
 
 type Nav = NativeStackNavigationProp<RootStackParamList, 'Result'>;
@@ -21,13 +20,7 @@ function fmtTime(sec: number): string {
   return `${m} phút ${s} giây`;
 }
 
-const PRAISE = [
-  'Tuyệt vời! 🎉',
-  'Quá giỏi! 👏',
-  'Bạn thông minh quá! 🌟',
-  'Cố lên nha! 💪',
-  'Lần sau sẽ giỏi hơn nữa! 🚀',
-];
+const PRAISE = ['Tuyệt vời!', 'Giỏi quá!', 'Làm tốt lắm!', 'Cố lên nhé!'];
 
 function pickPraise(stars: number): string {
   if (stars === 3) return PRAISE[0];
@@ -51,102 +44,80 @@ export function ResultScreen() {
 
   if (!result || result.id !== route.params.sessionId) {
     return (
-      <SafeAreaView style={styles.container}>
-        <View style={styles.center}>
-          <Text style={typography.body}>Không có dữ liệu kết quả.</Text>
-          <Button title="Về trang chủ" onPress={() => nav.popToTop()} style={{ marginTop: spacing.lg }} />
-        </View>
-      </SafeAreaView>
+      <Screen back={false}>
+        <Panel style={{ alignItems: 'center', gap: spacing.md, marginTop: spacing.xl }}>
+          <Text style={styles.label}>Không có dữ liệu kết quả.</Text>
+          <ChunkyButton title="Về trang chủ" onPress={() => nav.popToTop()} />
+        </Panel>
+      </Screen>
     );
   }
 
   const accuracy = Math.round((result.correctCount / result.totalQuestions) * 100);
 
   return (
-    <SafeAreaView style={styles.container} edges={['bottom']}>
-      <ScrollView contentContainerStyle={styles.scroll}>
-        <Text style={[typography.h1, { textAlign: 'center', marginTop: spacing.lg }]}>
-          Hoàn thành! 🎊
-        </Text>
-        <Text style={[typography.h3, { textAlign: 'center', color: colors.textMuted, marginTop: spacing.xs }]}>
-          {pickPraise(result.stars)}
-        </Text>
+    <Screen back={false} center contentStyle={{ gap: 18 }}>
+      <View style={{ marginTop: spacing.lg }}>
+        <TitleText text="HOÀN THÀNH!" size={46} />
+        <TitleText text={pickPraise(result.stars).toUpperCase()} size={22} color={colors.ink} />
+      </View>
 
-        <View style={{ marginTop: spacing.xl }}>
-          <Stars stars={result.stars} size={56} />
+      <Panel padding={20} style={{ alignItems: 'center', gap: 14 }}>
+        <Stars stars={result.stars} size={54} />
+        <Text style={styles.big}>
+          {result.correctCount}/{result.totalQuestions} câu đúng ngay
+        </Text>
+        <View style={styles.accTrack}>
+          <View style={[styles.accFill, { width: `${Math.max(accuracy, 4)}%` }]} />
         </View>
+        <Text style={styles.label}>Độ chính xác {accuracy}%</Text>
+      </Panel>
 
+      {result.spinsEarned > 0 && (
+        <Panel fill={colors.orange} style={styles.spinBadge}>
+          <Text style={styles.spinText}>+{result.spinsEarned} lượt quay may mắn!</Text>
+        </Panel>
+      )}
+
+      <Panel>
+        <StatRow label="Số lần sai" value={String(result.wrongAttempts)} />
+        <StatRow label="Để dành làm sau" value={String(result.skippedCount)} />
+        <StatRow label="Đúng liên tiếp nhiều nhất" value={String(result.bestStreak)} />
+        <StatRow label="Thời gian" value={fmtTime(result.durationSeconds)} last />
+      </Panel>
+
+      <View style={{ gap: spacing.sm, marginTop: spacing.xs }}>
         {result.spinsEarned > 0 && (
-          <View style={styles.spinBadge}>
-            <Text style={{ fontSize: 28 }}>🎡</Text>
-            <Text style={[typography.h3, { color: colors.textInverse }]}>
-              +{result.spinsEarned} lượt quay may mắn!
-            </Text>
-          </View>
+          <ChunkyButton variant="accent" size="lg" title="Quay ngay" onPress={() => nav.replace('Wheel')} />
         )}
-
-        <View style={styles.statsCard}>
-          <StatRow label="✅ Đúng (lần đầu)" value={`${result.correctCount} / ${result.totalQuestions}`} />
-          <StatRow label="📊 Độ chính xác" value={`${accuracy}%`} />
-          <StatRow label="❌ Số lần sai" value={String(result.wrongAttempts)} />
-          <StatRow label="🔁 Bỏ qua" value={String(result.skippedCount)} />
-          <StatRow label="🔥 Đúng liên tiếp" value={String(result.bestStreak)} />
-          <StatRow label="⏱ Thời gian" value={fmtTime(result.durationSeconds)} />
-        </View>
-
-        <View style={styles.actions}>
-          {result.spinsEarned > 0 && (
-            <Button
-              title="🎡 Quay ngay"
-              onPress={() => nav.replace('Wheel')}
-              size="lg"
-              fullWidth
-            />
-          )}
-          <Button
-            title="Làm bài khác"
-            onPress={() => nav.popToTop()}
-            variant="ghost"
-            size="md"
-            fullWidth
-          />
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+        <ChunkyButton
+          variant={result.spinsEarned > 0 ? 'plain' : 'primary'}
+          size="lg"
+          title="Làm bài khác"
+          onPress={() => nav.popToTop()}
+        />
+      </View>
+    </Screen>
   );
 }
 
-function StatRow({ label, value }: { label: string; value: string }) {
+function StatRow({ label, value, last }: { label: string; value: string; last?: boolean }) {
   return (
-    <View style={styles.statRow}>
-      <Text style={[typography.body, { color: colors.text }]}>{label}</Text>
-      <Text style={[typography.h3, { color: colors.primary }]}>{value}</Text>
+    <View style={[styles.statRow, !last && styles.statDivider]}>
+      <Text style={styles.label}>{label}</Text>
+      <Text style={styles.value}>{value}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.bg },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
-  scroll: { padding: spacing.lg, gap: spacing.md, alignItems: 'stretch' },
-  spinBadge: {
-    alignSelf: 'center',
-    marginTop: spacing.lg,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    borderRadius: radius.pill,
-    backgroundColor: colors.accent,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  statsCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    marginTop: spacing.lg,
-    gap: spacing.md,
-  },
-  statRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  actions: { marginTop: spacing.xl, gap: spacing.md },
+  big: { fontFamily: fonts.extra, fontSize: 26, lineHeight: 32, color: colors.ink, textAlign: 'center' },
+  label: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 22, color: colors.inkSoft },
+  value: { fontFamily: fonts.extra, fontSize: 19, lineHeight: 24, color: colors.green },
+  accTrack: { alignSelf: 'stretch', height: 14, borderRadius: 7, backgroundColor: colors.creamDark, overflow: 'hidden' },
+  accFill: { height: 14, borderRadius: 7, backgroundColor: colors.green },
+  spinBadge: { alignItems: 'center', paddingVertical: 14 },
+  spinText: { fontFamily: fonts.extra, fontSize: 22, lineHeight: 28, color: colors.white },
+  statRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 10 },
+  statDivider: { borderBottomWidth: 1.5, borderBottomColor: colors.creamDark },
 });
