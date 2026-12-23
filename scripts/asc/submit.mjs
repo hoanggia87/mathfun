@@ -80,6 +80,22 @@ if (rd?.data) {
 }
 step('Ghi chú cho người duyệt');
 
+// Độ tuổi 4+: trả lời đủ các câu hỏi (Apple thêm câu mới thì phải điền mới nộp được).
+const info = await api('GET', `/v1/apps/${APP}/appInfos?include=ageRatingDeclaration`);
+const infoRec = info.data.find((i) => i.attributes.state !== 'READY_FOR_DISTRIBUTION') ?? info.data[0];
+const ageId = infoRec.relationships?.ageRatingDeclaration?.data?.id ?? info.included.find((x) => x.type === 'ageRatingDeclarations').id;
+const NONE = 'NONE';
+await api('PATCH', `/v1/ageRatingDeclarations/${ageId}`, { data: { type: 'ageRatingDeclarations', id: ageId, attributes: {
+  alcoholTobaccoOrDrugUseOrReferences: NONE, contests: NONE, gamblingSimulated: NONE, gunsOrOtherWeapons: NONE,
+  horrorOrFearThemes: NONE, matureOrSuggestiveThemes: NONE, medicalOrTreatmentInformation: NONE, profanityOrCrudeHumor: NONE,
+  sexualContentGraphicAndNudity: NONE, sexualContentOrNudity: NONE, violenceCartoonOrFantasy: NONE, violenceRealistic: NONE,
+  violenceRealisticProlongedGraphicOrSadistic: NONE,
+  gambling: false, lootBox: false, messagingAndChat: false, advertising: false, healthOrWellnessTopics: false,
+  unrestrictedWebAccess: false, ageAssurance: false, userGeneratedContent: false, socialMedia: false,
+  parentalControls: true, // khu phụ huynh có PIN: quản lý hồ sơ, quà, xem lịch sử
+} } });
+step('Độ tuổi: 4+');
+
 // 3. Ảnh chụp
 if (args.includes('--screenshots')) {
   const sets = { APP_IPHONE_67: 'iphone-69', APP_IPAD_PRO_3GEN_129: 'ipad-13' };
