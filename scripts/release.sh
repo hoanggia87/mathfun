@@ -2,7 +2,7 @@
 # Build Release + upload lên App Store Connect (team R552MAJWNT) bằng API key App Store Connect.
 # Mã key/issuer đọc từ ~/.appstoreconnect/asc.env (ASC_KEY_ID=..., ASC_ISSUER_ID=...),
 # khoá ở ~/.appstoreconnect/private_keys/AuthKey_<ASC_KEY_ID>.p8.
-# Ký bằng chứng chỉ "Apple Distribution" trên máy + profile "iOS Team Store Provisioning Profile: com.mathsth.app".
+# Ký bằng chứng chỉ "Apple Distribution" trên máy + profile thủ công "VuiHocToan App Store" (tạo qua API, hết hạn cùng chứng chỉ 2027-05-21).
 # Số phiên bản / build lấy từ app.json (expo.version, expo.ios.buildNumber) — nhớ tăng trước khi chạy.
 # Chạy: sh scripts/release.sh     rồi: node scripts/asc/submit.mjs
 set -e
@@ -25,7 +25,7 @@ block = s[m.end():block_end]
 block = re.sub(r'\n\s*(CODE_SIGN_STYLE|"CODE_SIGN_IDENTITY\[sdk=iphoneos\*\]"|PROVISIONING_PROFILE_SPECIFIER) = [^;]*;', '', block)
 block = ('\n\t\t\t\tCODE_SIGN_STYLE = Manual;'
          '\n\t\t\t\t"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution";'
-         '\n\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = "iOS Team Store Provisioning Profile: com.mathsth.app";') + block
+         '\n\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = "VuiHocToan App Store";') + block
 open(p, 'w').write(s[:m.end()] + block + s[block_end:])
 PY
 xcodebuild -workspace ios/VuiHcTon.xcworkspace -scheme VuiHcTon -configuration Release \
@@ -42,7 +42,7 @@ cat > ios/build/ExportOptions.plist <<PLIST
   <key>signingStyle</key><string>manual</string>
   <key>signingCertificate</key><string>Apple Distribution</string>
   <key>provisioningProfiles</key><dict>
-    <key>com.mathsth.app</key><string>iOS Team Store Provisioning Profile: com.mathsth.app</string>
+    <key>com.mathsth.app</key><string>VuiHocToan App Store</string>
   </dict>
   <key>uploadSymbols</key><true/>
   <key>manageAppVersionAndBuildNumber</key><false/>
